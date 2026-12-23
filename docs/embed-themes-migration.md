@@ -203,17 +203,11 @@ GET /theme/static/{file}
 
 **Tasks:**
 
-1. Update `CLAUDE.md`:
-   - Remove `OCMS_THEMES_DIR` from env vars table
-   - Add `OCMS_CUSTOM_DIR` to env vars table
-   - Update architecture overview
-   - Update theme system description
-
-2. Update `docs/` files:
+1. Update `docs/` files:
    - Create `docs/custom-content.md` for user themes/modules guide
    - Update any references to `themes/` directory
 
-3. Update `README.md` if it references theme directory
+2. Update `README.md` if it references theme directory
 
 ### Phase 8: Deployment and Sync Procedures
 
@@ -286,7 +280,6 @@ setup, ownership, migration from older servers and rollback.
 | `internal/config/config.go` | Add CustomDir, deprecate ThemesDir |
 | `cmd/ocms/main.go` | Pass embed.FS to theme manager |
 | `.gitignore` | Add custom/ patterns |
-| `CLAUDE.md` | Update env vars and architecture |
 
 ### Deleted Files
 | File | Reason |

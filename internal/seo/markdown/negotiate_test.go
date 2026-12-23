@@ -28,21 +28,20 @@ func TestWantsMarkdown(t *testing.T) {
 		{"text wildcard only", "text/*", false},
 		{"malformed header yields no match", "not a media type", false},
 		{"json with markdown", "application/json, text/markdown", true},
-		// RFC 9110 §12.5.1: q=0 means "not acceptable". Drift test for
-		// Codex PR #129 review (P2) — a client that explicitly rejects
+		// RFC 9110 §12.5.1: q=0 means "not acceptable". A client that explicitly rejects
 		// markdown must not receive markdown, even when no HTML entry
 		// is listed.
 		{"explicit q=0 rejects markdown", "text/markdown;q=0", false},
 		{"explicit q=0 with wildcard", "text/markdown;q=0, */*", false},
 		{"explicit q=0 wins over html", "text/markdown;q=0, text/html;q=0.5", false},
-		// Drift tests for Codex PR #129 round 2: wildcard ranges that
+		// Wildcard ranges that
 		// cover HTML must cap the HTML-side quality. Without this,
 		// markdown would win against any explicit HTML list simply by
 		// not mentioning text/html by name.
 		{"markdown loses to */* wildcard", "text/markdown;q=0.2, */*;q=0.9", false},
 		{"markdown loses to text/* wildcard", "text/markdown;q=0.3, text/*;q=0.8", false},
 		{"markdown wins over lower */* wildcard", "text/markdown;q=0.9, */*;q=0.2", true},
-		// Drift tests for Codex PR #129 round 3 (RFC 9110 §12.5.1
+		// RFC 9110 §12.5.1
 		// specificity): explicit text/html takes precedence over
 		// text/* and */* regardless of their q-values.
 		{"explicit html beats higher */*", "text/html;q=0.2, text/markdown;q=0.8, */*;q=0.9", true},

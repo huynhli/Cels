@@ -734,8 +734,8 @@ func TestImportCategoriesMapsTopicsAndReusesExisting(t *testing.T) {
 	}
 }
 
-// TestImportCategoriesDistinguishesMissingTableFromReadFailure covers a PR
-// review finding. A site that never enabled the static pages module genuinely
+// TestImportCategoriesDistinguishesMissingTableFromReadFailure distinguishes
+// an optional missing table from an actual read failure. A site that never enabled the static pages module genuinely
 // has no such table, and that is routine. Every other cause — a dropped
 // connection, a missing SELECT grant — silently imports every static page with
 // no category, so downgrading all of them to a notice let a broken run report
@@ -926,7 +926,7 @@ func TestResolveTaxonomySlugStopsOnCanceledContext(t *testing.T) {
 	}
 }
 
-// TestResolveTaxonomySlugRecoversItsOwnSuffixedRow covers a Codex review
+// TestResolveTaxonomySlugRecoversItsOwnSuffixedRow guards against a regression
 // finding. Reuse used to turn on the slug alone, so two distinct source labels
 // that slugify the same way — "Hello World" and "Hello, World!" — silently
 // became one term and the posts of the second were refiled under the first.
@@ -1092,7 +1092,8 @@ func TestImportContentBodiesCoverEveryImportedKind(t *testing.T) {
 	}
 }
 
-// TestMediaOpenFailuresAreClassified covers a PR review finding (P1). Every
+// TestMediaOpenFailuresAreClassified ensures each media open failure is
+// reported accurately. Every
 // mediaRoot.Open failure was reported as "was not found", so an unreadable
 // source tree produced only notices — and a run that imported zero media still
 // finished as "Completed", with every <img> still pointing at the old site.
@@ -1160,7 +1161,7 @@ func TestMediaOpenFailuresAreClassified(t *testing.T) {
 	}
 }
 
-// TestDefaultAuthorIsTheOldestAccount covers a PR review finding. ListUsers
+// TestDefaultAuthorIsTheOldestAccount keeps fallback author selection stable. ListUsers
 // orders by created_at DESC, so taking the first row picked the most recently
 // created account — which, on any run after the first, is one of the inert
 // role-"public" accounts this importer itself created. The fallback author then
@@ -1233,7 +1234,7 @@ func TestAuthorTallyIgnoresResolvedFallbackMatches(t *testing.T) {
 	}
 }
 
-// TestSkipExistingIsIdempotentAcrossRuns covers a review finding found by
+// TestSkipExistingIsIdempotentAcrossRuns guards against a regression found by
 // mutation testing. The SkipExisting probe derived its slug differently from
 // the allocator, so a title that transliterates to nothing was never skipped
 // and every re-run created another copy.
@@ -1360,7 +1361,7 @@ func TestImportReportsPartialResultWhenContentReadFails(t *testing.T) {
 	}
 }
 
-// TestImportRejectsMediaWithNothingToScan covers a review finding: media is
+// TestImportRejectsMediaWithNothingToScan guards against a regression: media is
 // discovered from imported bodies, so requesting it without posts or pages
 // imported nothing at all and reported Completed with no message.
 func TestImportRejectsMediaWithNothingToScan(t *testing.T) {
@@ -1921,7 +1922,7 @@ func TestPageWriteFailureIsReportedAndNotCounted(t *testing.T) {
 	}
 }
 
-// TestAuthorLookupIsCaseInsensitive covers a Codex review finding. The source
+// TestAuthorLookupIsCaseInsensitive guards against a regression. The source
 // query matches usernames under the MySQL column collation, which is
 // case-insensitive on a PHP-Nuke database, but a Go map is not — so a story
 // crediting "Olegiv" against a user row stored as "olegiv" imported the user
@@ -1969,7 +1970,7 @@ func TestAuthorKeyFolds(t *testing.T) {
 	}
 }
 
-// TestSkipExistingRerunImportsNoMedia covers a Codex review finding.
+// TestSkipExistingRerunImportsNoMedia guards against a regression.
 //
 // Media is discovered from bodies and imported before any page stage runs, so
 // the skip decision used to arrive too late to stop it. A rerun re-imported
@@ -2120,7 +2121,7 @@ func TestPageExistsIsCalledOnlyWhilePlanning(t *testing.T) {
 	}
 }
 
-// TestEveryPhaseReportsItsProgressToCompletion covers a Codex review finding.
+// TestEveryPhaseReportsItsProgressToCompletion guards against a regression.
 //
 // Each stage announced its total once and then never published another sample,
 // so `Processed` stayed at zero for the whole phase and the admin job view read
@@ -2197,7 +2198,7 @@ func TestEveryPhaseReportsItsProgressToCompletion(t *testing.T) {
 	}
 }
 
-// TestEmptySelectedTablesAreNotAnOperatorError covers a Codex review finding.
+// TestEmptySelectedTablesAreNotAnOperatorError guards against a regression.
 // The media stage asked whether any content had been *read*, which conflated
 // "you did not select the content media is discovered from" with "the tables
 // you selected are empty" — reporting the second, a perfectly valid import of a
@@ -2244,7 +2245,7 @@ func TestMediaWithoutContentOptionsIsStillAnError(t *testing.T) {
 	}
 }
 
-// TestPublishingAdminReadFailuresAreClassified covers a Codex review finding.
+// TestPublishingAdminReadFailuresAreClassified guards against a regression.
 //
 // The reader used to decide for itself whether an unreadable `authors` table
 // was absent, by probing it — and a probe that fails for a missing SELECT grant
@@ -2348,7 +2349,7 @@ func TestCollidingTopicLabelsStayDistinct(t *testing.T) {
 	}
 }
 
-// TestAdminsSharingAnEmailKeepDistinctBylines covers a Codex review finding.
+// TestAdminsSharingAnEmailKeepDistinctBylines guards against a regression.
 //
 // oCMS grants one account per email, and `authors.email` on a PHP-Nuke site is
 // very often the shared webmaster address — a fact this importer's own
@@ -2494,7 +2495,7 @@ func TestDistinctInertEmailIsStableAndUndeliverable(t *testing.T) {
 	})
 }
 
-// TestSlugGuardChecksTheLanguagePrefixedPath covers a Codex review finding.
+// TestSlugGuardChecksTheLanguagePrefixedPath guards against a regression.
 //
 // A page imported into a non-default language is served under that language's
 // prefix, but the guard checked only the bare "/news". The redirects middleware
@@ -2581,7 +2582,7 @@ func TestImportedPagePathPrefixFollowsTheDefaultLanguage(t *testing.T) {
 	}
 }
 
-// TestThreeAdminsSharingAnEmailStayDistinct covers a Codex review finding, and
+// TestThreeAdminsSharingAnEmailStayDistinct guards against a regression, and
 // is the case the two-administrator test above cannot reach: the first claimant
 // keeps the real address, so a substitute only ever collides with another
 // substitute. util.Slugify is lossy, and "john.doe" and "john_doe" both reduce
@@ -2621,7 +2622,7 @@ func TestThreeAdminsSharingAnEmailStayDistinct(t *testing.T) {
 	}
 }
 
-// TestPlanSkipsStopsOnCanceledContext covers a Codex review finding.
+// TestPlanSkipsStopsOnCanceledContext guards against a regression.
 //
 // pageExists fails closed — an unreadable destination counts as occupied — so
 // a canceled preflight kept probing to the end of the archive and recorded a
@@ -2676,7 +2677,7 @@ func TestPlanSkipsStillProbesOnALiveContext(t *testing.T) {
 	}
 }
 
-// TestTaxonomyOverflowSlugIsReproducible covers a Codex review finding. The
+// TestTaxonomyOverflowSlugIsReproducible guards against a regression. The
 // last-resort slug used a timestamp, so once a base slug's whole suffix family
 // was occupied the term could never be found again: the next run probed the
 // same hundred candidates, missed, minted a different timestamp and duplicated
@@ -2729,7 +2730,7 @@ func TestTaxonomyOverflowSlugIsReproducible(t *testing.T) {
 	_ = mine
 }
 
-// TestAbsentOptionalContentTablesDoNotAbortTheImport covers a Codex review
+// TestAbsentOptionalContentTablesDoNotAbortTheImport guards against a regression
 // finding.
 //
 // Static pages and the encyclopedia were optional PHP-Nuke modules and plenty
@@ -2952,7 +2953,7 @@ func checksCancellation(body *ast.BlockStmt) bool {
 	return found
 }
 
-// TestAdminProfileFillsGapsInTheRegisteredRow covers a Codex review finding.
+// TestAdminProfileFillsGapsInTheRegisteredRow guards against a regression.
 //
 // "The users row wins" was applied wholesale, so a matching admin row was
 // discarded entirely. A users row with a blank user_email then reached
@@ -3087,7 +3088,7 @@ func (c *recordingRouteChecker) OwnsPublicPath(path string) bool {
 	return c.owned[path]
 }
 
-// TestSlugGuardChecksModuleRoutesOnBothPaths covers a Codex review finding, and
+// TestSlugGuardChecksModuleRoutesOnBothPaths guards against a regression, and
 // finishes a fix from an earlier round.
 //
 // Redirects and module routes are both mounted on the root router, ahead of the
@@ -3168,7 +3169,7 @@ func TestDefaultLanguageChecksOnlyTheBarePath(t *testing.T) {
 	}
 }
 
-// TestEncyclopediaSummaryIsAggregated covers a Codex review finding. Summaries
+// TestEncyclopediaSummaryIsAggregated guards against a regression. Summaries
 // are deliberately uncapped and are copied into the persisted job and the admin
 // response, so one line per encyclopedia grew both with the size of the source.
 func TestEncyclopediaSummaryIsAggregated(t *testing.T) {

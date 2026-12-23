@@ -142,11 +142,11 @@ func TestDetectSuspiciousHTMLTokens(t *testing.T) {
 		{"iframe srcdoc", `<iframe srcdoc="&lt;script&gt;">`, []string{"<iframe", "srcdoc="}},
 		// False-positive guard: "on = " in prose (not an attribute) is clean.
 		{"prose on= not an attr", `<p>switch it on = off later</p>`, nil},
-		// Quote-aware scan (Codex): a `>` inside a quoted attribute value must
+		// Quote-aware scan : a `>` inside a quoted attribute value must
 		// not end the tag scan early and hide a later on* handler.
 		{"quoted-gt evasion (double)", `<img alt=">" onerror=alert(1)>`, []string{"on*="}},
 		{"quoted-gt evasion (single)", `<img alt='>' onerror=alert(1)>`, []string{"on*="}},
-		// No-space-after-quote (Codex review round 2): a handler jammed directly
+		// No-space-after-quote (review round 2): a handler jammed directly
 		// against a closing quote is a fresh attribute a browser executes, and
 		// must still be caught.
 		{"handler after double quote", `<img src="x"onerror=alert(1)>`, []string{"on*="}},

@@ -2674,7 +2674,7 @@ func TestFrontendHandler_WellKnown_ServesWhenSiteURLConfigured(t *testing.T) {
 // SHA-256 of the OpenAPI document is advertised when a provider is wired,
 // and that the provider is invoked only once across successive requests.
 // A silently empty sha256 would break v0.2.0 agent-skills integrity checks,
-// which is exactly the Codex round-4 finding that motivated the feature.
+// which is exactly the review round-4 finding that motivated the feature.
 func TestFrontendHandler_AgentSkillsIndex_OpenAPISHA256(t *testing.T) {
 	db, _ := testHandlerSetup(t)
 	if _, err := db.Exec(`INSERT INTO config (key, value, type, language_code) VALUES ('site_url', 'https://example.com', 'string', 'en')`); err != nil {

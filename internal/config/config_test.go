@@ -351,7 +351,7 @@ func TestLoad_RejectsLowEntropySecretInProduction(t *testing.T) {
 	}
 }
 
-// TestLoad_RejectsRepeatedPatternSecretInProduction covers the Codex refinement
+// TestLoad_RejectsRepeatedPatternSecretInProduction covers the refinement
 // to L-06: a repeated block clears the distinct-character floor (8 distinct
 // bytes here) but is trivially guessable, so production must still reject it.
 func TestLoad_RejectsRepeatedPatternSecretInProduction(t *testing.T) {

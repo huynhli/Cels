@@ -11,10 +11,9 @@ import (
 )
 
 // Skip reports whether a walk of the repository rooted at root should skip
-// the entry d at path: a dot directory below the root (.git, .audit,
-// .claude, ...) or a dependency, build, data, upload, wiki or scratch
-// directory. None of them holds code the repository ships. The gitignored
-// copies of older trees in .audit/ and the scratch programs in output/
+// a dot directory below the root, or a dependency, build, data, upload, wiki
+// or scratch directory. These entries do not hold code the repository ships.
+// The gitignored copies of older trees in .audit/ and scratch programs in output/
 // failed drift tests on a developer's checkout, and blocked its pushes,
 // while CI, which has neither, passed.
 func Skip(root, path string, d fs.DirEntry) bool {

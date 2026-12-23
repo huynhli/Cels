@@ -79,8 +79,8 @@ func TestSiteMakefileRequiresTheEnvFile(t *testing.T) {
 // with make -n and checks that each hands ocms migrate the site's env file,
 // resolved against the site. The recipes cd into CORE_DIR and passed none,
 // so ocms migrate read the core checkout's .env, and a relative
-// OCMS_ENV_FILE=site.env resolved against CORE_DIR and failed (local Codex
-// review of the audit branch).
+// OCMS_ENV_FILE=site.env resolved against CORE_DIR and failed (local review
+// of the audit branch).
 //
 // Bug state: drop $(site_env) from a migrate recipe in site.mk and this
 // fails.

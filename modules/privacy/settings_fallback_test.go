@@ -145,7 +145,7 @@ func dashboardBody(t *testing.T, m *Module) string {
 // not parse is refused instead of saved from the part that parsed. Reading
 // from_fallback parsed the form first and dropped the error, and the later
 // ParseForm returned nil, so a bad escape turned the consent banner off
-// (Codex review of PR #189).
+// (review of PR #189).
 //
 // Bug state: read from_fallback before r.ParseForm in handleSaveSettings and
 // this fails.

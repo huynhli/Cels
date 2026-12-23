@@ -266,7 +266,7 @@ func TestLoginProtectionAttemptWindowReset(t *testing.T) {
 }
 
 // TestRecordSuccessfulLoginAcquiresAttemptsMu is the drift test for the
-// Codex PR #129 round-2 P2 finding: RecordSuccessfulLogin must acquire
+// PR #129 round-2 P2 finding: RecordSuccessfulLogin must acquire
 // the same attemptsMu as RecordFailedAttempt, otherwise a failed attempt
 // in-flight can upsert stale state after the delete has already
 // committed, leaving a "successful login" with residual attempt count.
@@ -301,7 +301,7 @@ func TestRecordSuccessfulLoginAcquiresAttemptsMu(t *testing.T) {
 	}
 }
 
-// TestRecordFailedAttemptIsSerialized is the drift test for the Codex P1
+// TestRecordFailedAttemptIsSerialized is the drift test for the P1
 // finding on PR #129: without serialization, concurrent failed logins for
 // the same email race in the read-modify-write cycle (both read count=N,
 // both compute and write count=N+1) and undercount attempts, weakening

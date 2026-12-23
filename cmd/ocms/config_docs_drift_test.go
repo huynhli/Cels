@@ -73,7 +73,6 @@ func TestDocumentedEnvironmentDefaults(t *testing.T) {
 	production := reflect.ValueOf(prod).Elem()
 
 	for _, doc := range []struct{ name, qualifier string }{
-		{"CLAUDE.md", " (effective `%s` in prod)"},
 		{"README.md", " (`%s` in production when unset)"},
 	} {
 		t.Run(doc.name, func(t *testing.T) {

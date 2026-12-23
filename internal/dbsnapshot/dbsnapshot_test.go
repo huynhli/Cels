@@ -436,7 +436,7 @@ func TestHangingUpCancelsTheCopyAndLeavesNothing(t *testing.T) {
 
 // TestServeTouchesOnlyItsOwnDirectory: a database whose own name looks like
 // a copy is never cleaned up, and a link, a file or a directory of another
-// user in the private directory's place is refused (Codex review: the
+// user in the private directory's place is refused (review: the
 // startup cleanup could unlink the live database).
 func TestServeTouchesOnlyItsOwnDirectory(t *testing.T) {
 	dir := shortDir(t)

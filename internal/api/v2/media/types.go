@@ -52,7 +52,7 @@ func (n NullableInt64) MarshalJSON() ([]byte, error) {
 // JSON integer or explicit null, so the published schema must match. Without
 // this override, generated clients that follow the spec would send an object
 // payload like `{"IsSet":true,"Value":42}` and hit request validation failures
-// — exactly the spec/runtime drift Codex flagged on PR #127 review.
+// — exactly the schema/runtime mismatch this override prevents.
 func (NullableInt64) Schema(r huma.Registry) *huma.Schema {
 	_ = r
 	return &huma.Schema{

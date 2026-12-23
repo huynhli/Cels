@@ -60,7 +60,7 @@ func TestAllModulesMirrorsRegisterModules(t *testing.T) {
 // while the router is built. The middleware checks IsEnabled per request;
 // installed only when enabled, it tracked nothing until a restart when the
 // settings loaded after a startup read failure or tracking was turned on
-// later (Codex review of PR #189). Whether the module is active at startup
+// later (review of PR #189). Whether the module is active at startup
 // may still decide it.
 //
 // Bug state: guard r.Use(internalAnalyticsModule.GetTrackingMiddleware()) in

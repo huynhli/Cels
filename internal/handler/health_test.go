@@ -573,7 +573,7 @@ func TestHealthHandler_IsAuthenticated_MalformedAuth(t *testing.T) {
 // refuses under a key policy, here a lifetime over OCMS_API_KEY_MAX_TTL_DAYS,
 // gets only the public health answer. Production starts while such keys
 // exist, and /health checked only that a key was active and unexpired
-// (local Codex review of the start-check change).
+// (local review of the start-check change).
 //
 // Bug state: authenticate /health with VerifyAPIKey and the active and
 // expiry checks again, and this fails.
@@ -609,7 +609,7 @@ func TestHealthHandler_KeyOutsidePolicyIsPublic(t *testing.T) {
 // TestHealthHandler_AnonymousProbeLogsNothing checks that a /health probe
 // without an Authorization header from outside OCMS_API_ALLOWED_CIDRS gets
 // the public answer without logging an API key warning: monitoring probes
-// would fill the log and the Event Log (local Codex review of the
+// would fill the log and the Event Log (local review of the
 // start-check change).
 //
 // Bug state: drop the Authorization header check before ValidAPIKey in

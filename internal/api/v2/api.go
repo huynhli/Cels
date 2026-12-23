@@ -103,7 +103,7 @@ func Register(r chi.Router, deps Deps) *Handler {
 	// Reject unauthenticated requests to Security-declared operations BEFORE
 	// huma parses the request body. Prevents DoS vectors where an attacker
 	// forces multipart/temp-file parsing on POST /media and only then hits the
-	// service-layer auth check. See Codex P1 review on commit 024b94f.
+	// service-layer auth check, before multipart input can consume resources.
 	api.UseMiddleware(requireAPIKeyWhenDeclared(api))
 	// Demo mode is read-only for every REST write, also before the body is
 	// parsed (TestDemoModeRefusesEveryWriteOperation).

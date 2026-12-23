@@ -178,9 +178,8 @@ func walkV2Files(t *testing.T, fn func(fset *token.FileSet, path string, f *ast.
 
 // TestOpenAPISecurityMatchesRuntime asserts that every huma.Register call whose
 // handler rejects unauthenticated callers at runtime also declares Security in
-// its huma.Operation metadata. Prevents the class of bug Codex caught on
-// /auth: runtime handler returns 401 when APIKey is nil but the OpenAPI spec
-// advertises the endpoint as public.
+// its huma.Operation metadata. Prevents the OpenAPI spec from advertising a
+// private endpoint as public when its runtime handler returns 401.
 func TestOpenAPISecurityMatchesRuntime(t *testing.T) {
 	walkV2Files(t, func(_ *token.FileSet, path string, f *ast.File) {
 		ast.Inspect(f, func(n ast.Node) bool {
@@ -336,8 +335,8 @@ func operationIDFromLiteral(op *ast.CompositeLit) string {
 // TestResolveLanguageCodeCallersPropagate asserts that every caller of
 // `s.resolveLanguageCode(ctx, ...)` propagates its error verbatim. No caller
 // may flatten validation errors to ErrInternal; that collapses the helper's
-// 422-class return into a misleading 500. Prevents the class of bug Codex
-// caught in pages.Create and four taxonomy writes.
+// 422-class return into a misleading 500. Prevents regressions in pages.Create
+// and four taxonomy writes.
 func TestResolveLanguageCodeCallersPropagate(t *testing.T) {
 	walkV2Files(t, func(fset *token.FileSet, path string, f *ast.File) {
 		for _, decl := range f.Decls {
@@ -612,8 +611,8 @@ func readAll(resp *http.Response) []byte {
 // as the struct {IsSet,IsNull,Value} that huma would otherwise derive by
 // reflection. Without the `Schema(Registry)` override on NullableInt64,
 // generated clients that follow the published spec would send an object
-// payload and hit request validation failures — the spec/runtime drift
-// Codex flagged on PR #127. Catches regression if the override is removed.
+// payload and hit request validation failures — a schema/runtime mismatch.
+// Catches regressions if the override is removed.
 func TestNullableInt64SchemaShape(t *testing.T) {
 	db, cleanup := testutil.TestDB(t)
 	defer cleanup()
@@ -776,9 +775,9 @@ func TestWriteBodyCappedBeforeParse(t *testing.T) {
 
 // TestPermissionRequiredBeforeBodyParse asserts that an operation whose
 // Security block declares scopes (e.g., `media:write`) returns 403 for a key
-// missing that scope, WITHOUT consuming the request body. Catches the class
-// of regression Codex flagged on PR #127 where the upload handler parsed
-// multipart input before checking permissions — a resource-exhaustion vector
+// missing that scope, WITHOUT consuming the request body. Catches regressions
+// where the upload handler parsed multipart input before checking permissions,
+// creating a resource-exhaustion vector
 // any read-only key could trigger.
 func TestPermissionRequiredBeforeBodyParse(t *testing.T) {
 	db, cleanup := testutil.TestDB(t)

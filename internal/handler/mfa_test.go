@@ -397,7 +397,7 @@ func (env *mfaTestEnv) signedInCookie(t *testing.T, user store.User, secret stri
 // renders, not ones the test picks. The forms for new recovery codes and for
 // turning two-factor off named their code field after its HTML ID, so the
 // handlers, reading current_code, always got an empty code and refused
-// (Codex review of the two-factor PR); tests that built the request by hand
+// (review of the two-factor PR); tests that built the request by hand
 // did not notice.
 //
 // Bug state: name CurrentCodeInput's field after its id again, and this
@@ -1218,7 +1218,7 @@ func TestLockedFirstSetupIsLogged(t *testing.T) {
 // TestOffServiceSignsInWithoutSecondFactor checks sign-in in demo mode: an
 // account with an authenticator enrolled before the switch signs in with
 // its password alone, rather than at a code step whose codes cannot be
-// checked without OCMS_MFA_KEY (Codex review of the two-factor PR).
+// checked without OCMS_MFA_KEY (review of the two-factor PR).
 //
 // Bug state: have newMFAService clear only the key and the requirement in
 // demo mode, keeping enrollments, and the sign-in goes to /login/mfa.
@@ -1241,7 +1241,7 @@ func TestOffServiceSignsInWithoutSecondFactor(t *testing.T) {
 // way back after OCMS_MFA_KEY changes: sign in with a recovery code, then
 // set up the app again. With only one code left, signing in spends it, and
 // the replacement asked for a current code nobody could give anymore: the
-// old authenticator cannot be checked under the new key (Codex review of
+// old authenticator cannot be checked under the new key (review of
 // the two-factor PR). Without a current code it now asks for the account
 // password, as a first setup does.
 //

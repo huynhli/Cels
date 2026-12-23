@@ -283,7 +283,7 @@ func TestGetStaticPagesReadsEverySection(t *testing.T) {
 	}
 }
 
-// TestReadsSurviveNullColumns covers a PR review finding (P1). Every non-key
+// TestReadsSurviveNullColumns guards against nulls in non-key columns. Every non-key
 // column was scanned as a plain string, so a single NULL failed the whole query
 // with "converting NULL to string is unsupported". Because the content reads
 // happen after users and taxonomy are already written, that aborted an import
@@ -370,7 +370,7 @@ func authorsSchema(rows ...string) []string {
 	}, rows...)
 }
 
-// TestGetPublishingAdminsReadsTheAuthorsTable covers a Codex review finding.
+// TestGetPublishingAdminsReadsTheAuthorsTable guards against a regression.
 //
 // The two credit columns name rows in different tables: `informant` is a
 // users.username, but `aid` is an authors.aid — PHP-Nuke's separate table for

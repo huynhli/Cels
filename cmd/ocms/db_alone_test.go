@@ -59,7 +59,7 @@ func TestDatabaseCommandsRefuseWhileTheServerRuns(t *testing.T) {
 	}
 
 	// A release before v0.33.0 takes no flock: SQLite's own lock gives it
-	// away (Codex review).
+	// away (review).
 	stdin := holdOpen(t, path)
 	for name, run := range map[string]func() error{
 		"migrate":   func() error { return runMigrate([]string{"-db", path, "status"}) },

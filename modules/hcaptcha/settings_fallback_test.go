@@ -139,7 +139,7 @@ func TestSettingsLoadFailureWithoutKeys(t *testing.T) {
 // not parse is refused instead of saved from the part that parsed. Reading
 // from_fallback parsed the form first and dropped the error, and the later
 // ParseForm returned nil, so a bad escape saved empty keys and turned
-// hCaptcha off (Codex review of PR #189).
+// hCaptcha off (review of PR #189).
 //
 // Bug state: read from_fallback before r.ParseForm in handleSaveSettings and
 // this fails.

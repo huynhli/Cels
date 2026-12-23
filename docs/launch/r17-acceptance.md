@@ -370,7 +370,7 @@ not repeat Klaro interactive consent/SRI.
 Temporary remote maintenance probes, local preview-token/cookie files and
 private MFA code files were removed. Shared development enrollment remains
 in Keychain. The rollout made no commit, push, publication or scheduling
-change; wiki and `.claude/shared` were untouched. Evidence is under ignored
+change; wiki was untouched. Evidence is under ignored
 `output/r17-validation/ba044434-staging-20261104/`, including
 `acceptance-summary.json`, `verification.txt`, deployment and preservation
 receipts, sanitized client/log captures and final readback screenshots.
@@ -465,7 +465,7 @@ dependency reports, final native screenshots, sanitized CLI/log records,
 source-integrity and preservation/cleanup receipts. The earlier native
 reconnect pass is retained under `output/r17-validation/desktop-reconnect-20261103/`.
 No commit, push, deployment, publication or original-draft edit occurred in
-this test run; wiki and `.claude/shared` were untouched.
+this test run; wiki was untouched.
 
 ## Staging translation-review verification on be0e9cc3 — 2026-11-04
 
@@ -523,8 +523,7 @@ Nine anonymous checks returned 404: the three demo public URLs, their
 current session-preview URLs and their REST page endpoints. No share,
 bearer key, grant revocation, publication or schedule was created. Private
 MFA delivery files and the temporary remote read-only verifier were removed.
-No additional commit or Git push occurred; wiki and `.claude/shared` were
-untouched.
+No additional commit or Git push occurred; wiki was untouched.
 
 This focused rollout verifies the deployed translation-review action and
 editor/MCP readbacks. It did not rerun Claude/ChatGPT GUI acceptance,

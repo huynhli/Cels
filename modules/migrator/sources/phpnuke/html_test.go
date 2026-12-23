@@ -387,7 +387,7 @@ func TestPrepareBodyTallyCountsOnlyRemovals(t *testing.T) {
 	}
 }
 
-// TestPlainTextResistsEncodingPump covers a review finding. The loop used to
+// TestPlainTextResistsEncodingPump guards against a regression. The loop used to
 // key on "contains any angle bracket", so a bare ">" — ordinary punctuation —
 // kept it running while each pass peeled one layer off an encoded payload. The
 // value returned after the final pass then held a live tag, in a function whose
@@ -445,7 +445,7 @@ func TestContainsTagIgnoresLonePunctuation(t *testing.T) {
 	}
 }
 
-// TestNormalizeAssetPathDecodesPercentEscapes covers a Codex review finding. A
+// TestNormalizeAssetPathDecodesPercentEscapes guards against a regression. A
 // path is written as a URL but opened as a filename, so "My%20Photo.jpg" names
 // a file called "My Photo.jpg". Without decoding, the file was reported missing
 // and the old reference stayed in the imported body.
@@ -475,8 +475,8 @@ func TestNormalizeAssetPathDecodesPercentEscapes(t *testing.T) {
 	}
 }
 
-// TestExtractAssetRefsRegisterTheBodysOwnSpelling covers two rounds of Codex
-// review findings on the same defect.
+// TestExtractAssetRefsRegisterTheBodysOwnSpelling covers two regressions
+// caused by the same defect.
 //
 // An assetRef does two jobs: Path locates the file on disk and Raw is what the
 // rewriter searches for in the body. The tokenizer entity-decodes attribute
@@ -587,7 +587,7 @@ func TestRawAttrValuesTerminates(t *testing.T) {
 	}
 }
 
-// TestTopicLabelIgnoresWhitespaceOnlyText covers a Codex review finding: a
+// TestTopicLabelIgnoresWhitespaceOnlyText guards against a regression: a
 // whitespace-only topictext was returned as the label, creating a visually
 // blank category while a usable topicname sat unused.
 func TestTopicLabelIgnoresWhitespaceOnlyText(t *testing.T) {
@@ -637,7 +637,7 @@ func TestExtractAssetRefsKeepsDotSegmentSpelling(t *testing.T) {
 	}
 }
 
-// TestRewriteAssetRefsTouchesOnlyTheAttribute covers a Codex review finding.
+// TestRewriteAssetRefsTouchesOnlyTheAttribute guards against a regression.
 //
 // Rewriting used to be a global string replacement, and a file path is an
 // ordinary substring: importing src="images/a.jpg" also rewrote the words
@@ -758,7 +758,7 @@ func TestRewriteAssetRefsRoundTripsWithExtraction(t *testing.T) {
 	}
 }
 
-// TestModelDisplayHelpersTrim covers a Codex review finding, and generalizes an
+// TestModelDisplayHelpersTrim guards against a regression, and generalizes an
 // earlier one.
 //
 // Every "best available name" helper picks between two candidates, and a

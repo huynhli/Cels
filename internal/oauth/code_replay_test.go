@@ -124,8 +124,8 @@ func TestReplayedAuthorizationCodeRevokesTheGrantItIssued(t *testing.T) {
 	}
 }
 
-// TestReplayWithoutProofOfPossessionDoesNotRevoke pins the review finding on
-// A-1: authorization codes travel in redirect URLs, so a spent code plus the
+// TestReplayWithoutProofOfPossessionDoesNotRevoke protects a replay boundary:
+// authorization codes travel in redirect URLs, so a spent code plus the
 // public client_id is knowable by an observer. Revoking on that alone lets
 // anyone disconnect the user. Only a replay that also carries the PKCE
 // verifier and the redirect_uri the code was issued for revokes the grant;

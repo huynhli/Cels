@@ -1050,7 +1050,7 @@ func TestLoadSettingsEmptyKeysFallback(t *testing.T) {
 // TestHookFormCaptchaVerifyFailsClosedWhenRequired checks that with
 // OCMS_REQUIRE_FORM_CAPTCHA set, the form captcha hook refuses while
 // hCaptcha is off. Settings that load after the startup check can turn it
-// off, and a disabled verifier passed every submission (Codex review of
+// off, and a disabled verifier passed every submission (review of
 // PR #189). Without the requirement, a disabled verifier still passes, as
 // TestHookFormCaptchaVerify checks.
 //

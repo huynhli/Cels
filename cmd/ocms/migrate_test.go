@@ -38,7 +38,7 @@ func TestRunMigrate(t *testing.T) {
 		}
 	}
 	// A file: URI names the same database; its status is not refused as
-	// missing (Codex review of PR #189).
+	// missing (review of PR #189).
 	if err := runMigrate([]string{"-db", "file:" + path, "status"}); err != nil {
 		t.Errorf("ocms migrate status on a file: URI: %v", err)
 	}

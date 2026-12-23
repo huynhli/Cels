@@ -105,7 +105,7 @@ func alpineChecker(t *testing.T) (root, node string) {
 	for _, path := range []string{"node_modules/@alpinejs/csp/src/parser.js", "node_modules/acorn/package.json", "node_modules/eslint-scope/package.json"} {
 		_, dependencyErr := os.Stat(filepath.Join(root, filepath.FromSlash(path)))
 		if nodeErr != nil || dependencyErr != nil {
-			if os.Getenv("OCMS_REQUIRE_SHARED_TOOLING") == "1" {
+			if os.Getenv("OCMS_REQUIRE_FRONTEND_TEST_DEPS") == "1" {
 				t.Fatalf("Alpine scope check requires Node and built assets: node=%v %s=%v", nodeErr, path, dependencyErr)
 			}
 			t.Skip("install Node and build assets to check Alpine scopes")

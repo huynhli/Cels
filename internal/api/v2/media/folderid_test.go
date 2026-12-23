@@ -10,9 +10,8 @@ import (
 
 // TestParseFolderIDRejectsOverflow asserts parseFolderID rejects numeric input
 // that doesn't fit in int64, instead of silently wrapping to a positive value
-// that could route an upload into the wrong folder. Catches the regression
-// Codex flagged on commit d7797f3 where the hand-rolled id*10+digit scan
-// wrapped on 20-plus-digit inputs.
+// that could route an upload into the wrong folder. The hand-rolled
+// id*10+digit scan used to wrap on 20-plus-digit inputs.
 func TestParseFolderIDRejectsOverflow(t *testing.T) {
 	tests := []struct {
 		name    string

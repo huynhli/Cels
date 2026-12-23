@@ -24,9 +24,6 @@ func TestSnippetDocumentationSync(t *testing.T) {
 	}
 	const doc = "docs/snippets-module.md"
 	const wikiGuide = "Module:-Header-and-Footer-Scripts.md"
-	if !strings.Contains(read(t, "CLAUDE.md"), "- `"+doc+"` -") {
-		t.Errorf("CLAUDE.md does not list %s", doc)
-	}
 	t.Run("wiki", func(t *testing.T) {
 		entries, err := os.ReadDir(filepath.Join(root, "wiki"))
 		if errors.Is(err, fs.ErrNotExist) || err == nil && len(entries) == 0 {

@@ -14,8 +14,8 @@ import (
 // TestNullableInt64ThreeStateDecode asserts the sentinel distinguishes
 // absent / null / value. This is the contract the media.Update path relies on
 // to treat JSON `"folder_id": null` as "move to root" instead of "unchanged".
-// Catches the regression Codex flagged where the plain *int64 form silently
-// collapsed absent and null into the same nil pointer.
+// Prevents a plain *int64 form from collapsing absent and null into the same
+// nil pointer.
 func TestNullableInt64ThreeStateDecode(t *testing.T) {
 	type payload struct {
 		FolderID media.NullableInt64 `json:"folder_id,omitempty"`

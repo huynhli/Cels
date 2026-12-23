@@ -410,8 +410,8 @@ Before client acceptance, verify both deployment-specific controls:
 
 The runbook contains exact owner-run bootstrap, secrets, ingress, deploy and
 verification commands. It builds from a clean commit archive to exclude
-ignored local modules and working files. Branch/commit handling follows
-`AGENTS.md`; preparing files is not commit, push or deployment approval.
+ignored local modules and working files. Preparing files is not commit, push
+or deployment approval.
 Build images only from a clean, tested commit of the R1.1 branch, with the
 explicit staging config/app and `--ha=false` supplied to `fly deploy`.
 For configuration-only changes, validate and record the exact profile delta
