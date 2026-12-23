@@ -1,5 +1,10 @@
 # oCMS Fly.io Deployment
 
+> This directory documents the separate public oCMS demo deployment. The
+> Toronto portfolio uses Cloudflare Pages, Workers, D1, and R2; see
+> [`docs/deploy-portfolio-cloudflare.md`](../docs/deploy-portfolio-cloudflare.md).
+> The demo reset script remains in the Docker image for the oCMS demo workflow.
+
 This directory contains configuration and scripts for deploying oCMS to Fly.io.
 
 ## Prerequisites

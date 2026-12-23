@@ -1,5 +1,8 @@
 # Release deployment checks
 
+For the Toronto portfolio's Cloudflare Pages, Workers, D1, and R2 setup, see
+[`docs/deploy-portfolio-cloudflare.md`](../../docs/deploy-portfolio-cloudflare.md).
+
 `check-starter-alpine/` verifies Alpine script integrity in published Starter
 bundles. It is used by the release workflow and is independent of the Go
 systemd/Plesk deployment tool.

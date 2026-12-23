@@ -2,7 +2,9 @@
 # Copyright (c) 2025-2026 Oleg Ivanchenko
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-# Deploy oCMS to Fly.io
+# Legacy deployment script for the separate public oCMS Fly.io demo.
+# The Toronto portfolio deployment is documented in
+# docs/deploy-portfolio-cloudflare.md.
 # Usage: ./deploy.sh [--reset] [--logs]
 #   --reset: Reset database and uploads after deployment (triggers fresh seeding)
 #   --logs:  Show logs after deployment
