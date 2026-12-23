@@ -19,7 +19,9 @@ func TestPageCreationClientUsesInventoriedBoundary(t *testing.T) {
 	const client = "scripts/create-page"
 	blockComment := regexp.MustCompile(`(?s)/\*.*?\*/`)
 	insert := regexp.MustCompile("(?is)\\b(?:insert(?:\\s+or\\s+\\w+)?|replace)\\s+into\\s+(?:[\"`\\[]?main[\"`\\]]?\\s*\\.\\s*)?[\"`\\[]?pages\\b")
-	keep := func(rel string) bool { return strings.HasPrefix(rel, "scripts/") && !strings.HasSuffix(rel, "_test.go") }
+	keep := func(rel string) bool {
+		return strings.HasPrefix(rel, "scripts/") && !strings.HasSuffix(rel, "_test.go")
+	}
 	if err := walkRepoFiles(root, keep, func(path, rel string) error {
 		data, readErr := os.ReadFile(path)
 		if readErr != nil {
