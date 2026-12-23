@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="{{if .LangCode}}{{.LangCode}}{{else}}en{{end}}"{{if .LangDirection}} dir="{{.LangDirection}}"{{end}}>
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    {{$siteTitle := index .ThemeSettings "site_title"}}
+    {{if not $siteTitle}}{{$siteTitle = "[Your Name]'s Website"}}{{end}}
+    {{$pageTitle := $siteTitle}}
+    {{if and (ne .BodyClass "home") .Title}}{{$pageTitle = .Title}}{{end}}
+    <title>{{$pageTitle}}</title>
+    {{if .MetaDescription}}<meta name="description" content="{{.MetaDescription}}">{{end}}
+    {{if .MetaKeywords}}<meta name="keywords" content="{{.MetaKeywords}}">{{end}}
+    {{if .Canonical}}<link rel="canonical" href="{{.Canonical}}">{{end}}
+    {{if .Robots}}<meta name="robots" content="{{.Robots}}">{{end}}
+    {{range .FeedLinks}}<link rel="alternate" type="{{.MIMEType}}" title="{{.Title}}" href="{{.URL}}">{{end}}
+    {{range .HrefLangs}}<link rel="alternate" hreflang="{{.Lang}}" href="{{.Href}}">{{end}}
+    <meta property="og:type" content="{{if .OGType}}{{.OGType}}{{else if .Page}}article{{else}}website{{end}}">
+    <meta property="og:site_name" content="{{$siteTitle}}">
+    <meta property="og:title" content="{{$pageTitle}}">
+    {{if .MetaDescription}}<meta property="og:description" content="{{.MetaDescription}}">{{end}}
+    {{if .OGURL}}<meta property="og:url" content="{{.OGURL}}">{{end}}
+    {{if .OGImage}}<meta property="og:image" content="{{.OGImage}}">{{else if .FeaturedImage}}<meta property="og:image" content="{{.FeaturedImage}}">{{end}}
+    {{if gt .OGImageWidth 0}}<meta property="og:image:width" content="{{.OGImageWidth}}">{{end}}
+    {{if gt .OGImageHeight 0}}<meta property="og:image:height" content="{{.OGImageHeight}}">{{end}}
+    {{if .OGImageType}}<meta property="og:image:type" content="{{.OGImageType}}">{{end}}
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="{{$pageTitle}}">
+    {{if .MetaDescription}}<meta name="twitter:description" content="{{.MetaDescription}}">{{end}}
+    {{if .OGImage}}<meta name="twitter:image" content="{{.OGImage}}">{{else if .FeaturedImage}}<meta name="twitter:image" content="{{.FeaturedImage}}">{{end}}
+    {{if .ArticlePublishedTime}}<meta property="article:published_time" content="{{.ArticlePublishedTime}}">{{end}}
+    {{if .ArticleModifiedTime}}<meta property="article:modified_time" content="{{.ArticleModifiedTime}}">{{end}}
+    {{if .ArticleAuthor}}<meta property="article:author" content="{{.ArticleAuthor}}">{{end}}
+    {{if .ArticleSection}}<meta property="article:section" content="{{.ArticleSection}}">{{end}}
+    {{range .ArticleTags}}<meta property="article:tag" content="{{.}}">{{end}}
+    {{if .JSONLD}}<script nonce="{{.CSPNonce}}" type="application/ld+json">{{.JSONLD}}</script>{{end}}
+    {{if index .ThemeSettings "favicon"}}
+    <link rel="icon" href="{{index .ThemeSettings "favicon"}}">
+    {{else}}
+    <link rel="icon" href="/favicon.ico" type="image/x-icon">
+    {{end}}
+    <link rel="stylesheet" href="/themes/toronto-portfolio/static/css/theme.css?v={{with .Site.Theme}}{{.Version}}{{end}}">
+    {{if index .ThemeSettings "accent_color"}}
+    <style>:root { --accent: {{index .ThemeSettings "accent_color"}}; }</style>
+    {{end}}
+    {{if .CustomCSS}}<style>{{.CustomCSS | safeCSS}}</style>{{end}}
+    {{privacyHead .CSPNonce}}
+    {{analyticsExtHead .CSPNonce}}
+    {{embedHead .CSPNonce .PageOrigin}}
+    {{block "head" .}}{{end}}
+    {{.EnableSnippets}}
+</head>
+<body class="site{{if .BodyClass}} {{.BodyClass}}{{end}}">
+    {{informerBar .CSPNonce}}
+    {{analyticsExtBody .CSPNonce}}
+    {{if ne .BodyClass "home"}}{{template "header.html" .}}{{end}}
+    {{if and (ne .BodyClass "home") .Breadcrumbs}}{{template "breadcrumbs.html" .}}{{end}}
+    <main id="main" class="site-main{{if eq .BodyClass "home"}} site-main--home{{end}}">
+        {{template "content" .}}
+    </main>
+    {{if ne .BodyClass "home"}}{{template "footer.html" .}}{{else}}
+    <footer class="home-footer">
+        <div class="shell home-footer__inner">
+            {{with privacyFooterLink $.LangCode}}{{.}}{{end}}
+        </div>
+    </footer>
+    {{end}}
+    {{embedBody .CSPNonce .PageOrigin}}
+</body>
+</html>

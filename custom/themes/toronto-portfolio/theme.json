@@ -1,0 +1,63 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "name": "Toronto Portfolio",
+    "version": "1.0.0",
+    "author": "Site owner",
+    "description": "A quiet, image-led personal writing portfolio with pinned posts and a paginated archive",
+    "screenshot": "screenshot.svg",
+    "engine": "html",
+    "templates": {
+        "home": "pages/home.html",
+        "page": "pages/page.html",
+        "list": "pages/list.html",
+        "404": "pages/404.html",
+        "category": "pages/category.html",
+        "tag": "pages/tag.html",
+        "search": "pages/search.html",
+        "form": "pages/form.html"
+    },
+    "settings": [
+        {
+            "key": "site_title",
+            "label": "SEO site title",
+            "type": "text",
+            "default": "[Your Name]'s Website"
+        },
+        {
+            "key": "favicon",
+            "label": "Favicon",
+            "type": "image",
+            "default": ""
+        },
+        {
+            "key": "intro_line",
+            "label": "Hero introduction",
+            "type": "text",
+            "default": "Hi! I'm [Your Name], a [your role] from Toronto."
+        },
+        {
+            "key": "accent_color",
+            "label": "Accent color",
+            "type": "color",
+            "default": "#454E9E"
+        },
+        {
+            "key": "linkedin_url",
+            "label": "LinkedIn URL",
+            "type": "text",
+            "default": "https://www.linkedin.com/"
+        },
+        {
+            "key": "uoft_url",
+            "label": "University of Toronto URL",
+            "type": "text",
+            "default": "https://www.utoronto.ca/"
+        },
+        {
+            "key": "instagram_url",
+            "label": "Instagram URL",
+            "type": "text",
+            "default": "https://www.instagram.com/"
+        }
+    ]
+}

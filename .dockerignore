@@ -39,8 +39,6 @@ web/static/dist/
 .DS_Store
 Thumbs.db
 
-# Claude Code settings
-.claude/
 cookies.txt
 
 # Documentation (not needed at runtime)
@@ -54,7 +52,6 @@ LICENSE
 .zap/
 .local-oiv/
 output/
-Claude outputs/
 
 # Test files
 *_test.go
@@ -71,6 +68,8 @@ docker-compose*.yml
 # Custom themes (loaded from filesystem at runtime)
 custom/themes/*
 !custom/themes/.gitkeep
+!custom/themes/toronto-portfolio/
+!custom/themes/toronto-portfolio/**
 
 # Custom module source stays in the build context.
 custom/modules/.owners

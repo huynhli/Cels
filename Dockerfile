@@ -88,6 +88,10 @@ RUN mkdir -p /app/data /app/uploads /app/custom/themes /app/custom/modules /app/
 # Copy binary from builder
 COPY --from=builder /build/bin/ocms /app/ocms
 
+# The Toronto portfolio theme is part of this site deployment and must be
+# present at runtime; the other user-installed themes remain excluded.
+COPY --from=builder /build/custom/themes/toronto-portfolio /app/custom/themes/toronto-portfolio
+
 # Copy entrypoint script outside writable /app tree
 COPY docker-entrypoint.sh /usr/local/bin/docker-entrypoint.sh
 RUN chmod +x /usr/local/bin/docker-entrypoint.sh

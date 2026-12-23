@@ -317,6 +317,9 @@ type HomeData struct {
 	Page             *PageView
 	FeaturedPages    []PageView
 	RecentPages      []PageView
+	PinnedPosts      []PageView
+	AllPosts         []PageView
+	Pagination       Pagination
 	Categories       []CategoryView
 	Tags             []TagView
 	RecentPosts      []RecentPost // For sidebar widget
@@ -684,16 +687,6 @@ func (h *FrontendHandler) Home(w http.ResponseWriter, r *http.Request) {
 		SiteName: base.SiteName, SiteURL: base.SiteURL, SiteDescription: base.Site.Description,
 	})
 
-	// The home list, Markdown and sidebar share the same eligible posts.
-	recentPages, err := h.queries.ListRecentBlogPosts(ctx, languageCode, asOf, defaultPerPage)
-	if err != nil {
-		h.logger.Error("failed to get recent pages", "error", err)
-		h.renderInternalError(w)
-		return
-	}
-
-	recentPageViews := h.postViews(ctx, recentPages, languageCode, base.LangPrefix)
-
 	// Content negotiation: serve Markdown when the client prefers it.
 	// See docs/agent-ready.md and internal/seo/markdown.
 	//
@@ -703,6 +696,13 @@ func (h *FrontendHandler) Home(w http.ResponseWriter, r *http.Request) {
 	// When unset, fall through to the HTML path.
 	if mdneg.WantsMarkdown(r) {
 		if siteURL := strings.TrimRight(h.getConfiguredSiteURL(ctx), "/"); siteURL != "" {
+			recentPages, err := h.queries.ListRecentBlogPosts(ctx, languageCode, asOf, defaultPerPage)
+			if err != nil {
+				h.logger.Error("failed to get recent pages", "error", err)
+				h.renderInternalError(w)
+				return
+			}
+			recentPageViews := h.postViews(ctx, recentPages, languageCode, base.LangPrefix)
 			mdRecent := make([]mdneg.RecentPost, 0, len(recentPageViews))
 			for _, pv := range recentPageViews {
 				mdRecent = append(mdRecent, mdneg.RecentPost{
@@ -717,6 +717,33 @@ func (h *FrontendHandler) Home(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 	}
+
+	// Use the blog listing query so homepage cards follow the same published,
+	// chronological, language-aware rules as the main blog archive.
+	page := h.getPageNum(r)
+	listing, err := store.ReadBlogPage(ctx, h.db, languageCode, asOf, int64(page), defaultPerPage)
+	if err != nil {
+		h.logger.Error("failed to read homepage posts", "error", err)
+		h.renderInternalError(w)
+		return
+	}
+
+	allPostViews := h.postViews(ctx, listing.Posts, languageCode, base.LangPrefix)
+	var recentPageViews []PageView
+	if page == 1 {
+		// Page one already contains the same first ten posts used by the legacy
+		// homepage/sidebar data, so keep this path to one listing read.
+		recentPageViews = allPostViews
+	} else {
+		recentPages, err := h.queries.ListRecentBlogPosts(ctx, languageCode, asOf, defaultPerPage)
+		if err != nil {
+			h.logger.Error("failed to get recent pages", "error", err)
+			h.renderInternalError(w)
+			return
+		}
+		recentPageViews = h.postViews(ctx, recentPages, languageCode, base.LangPrefix)
+	}
+	pinnedPostViews := h.pinnedPostViews(ctx, languageCode, base.LangPrefix, asOf)
 
 	// Get categories and tags filtered by language
 	var categoryViews []CategoryView
@@ -835,6 +862,9 @@ func (h *FrontendHandler) Home(w http.ResponseWriter, r *http.Request) {
 	data := HomeData{
 		BaseTemplateData: base,
 		RecentPages:      recentPageViews,
+		PinnedPosts:      pinnedPostViews,
+		AllPosts:         allPostViews,
+		Pagination:       h.buildPagination(page, int(listing.Total), base.HomeURL),
 		Categories:       categoryViews,
 		Tags:             tagViews,
 		RecentPosts:      recentPosts,
@@ -2083,6 +2113,52 @@ func (h *FrontendHandler) postViews(ctx context.Context, posts []store.Page, lan
 		views = append(views, h.pageToView(ctx, p, languageCode, langPrefix))
 	}
 	return views
+}
+
+const homepagePinnedPostsLimit = 3
+
+// pinnedPostViews uses the language-specific "pinned" tag as the editorial
+// pin control. It keeps the homepage feature inside the existing taxonomy UI,
+// so editors can pin or unpin a post without a schema change.
+func (h *FrontendHandler) pinnedPostViews(ctx context.Context, languageCode, langPrefix string, asOf time.Time) []PageView {
+	tags, err := h.queries.ListTagsByLanguage(ctx, languageCode)
+	if err != nil {
+		h.logger.Error("failed to find homepage pinned tag", "error", err)
+		return nil
+	}
+
+	var pinnedTagID int64
+	for _, tag := range tags {
+		if tag.Slug == "pinned" {
+			pinnedTagID = tag.ID
+			break
+		}
+	}
+	if pinnedTagID == 0 {
+		return nil
+	}
+
+	// Fetch a small set of recent tagged entries, then keep only eligible posts.
+	// The higher candidate limit lets non-post pages sharing the tag be skipped.
+	pages, err := h.queries.ListPublishedPagesForTagAndLanguage(ctx, store.ListPublishedPagesForTagAndLanguageParams{
+		TagID: pinnedTagID, LanguageCode: languageCode, Limit: 30, Offset: 0,
+	})
+	if err != nil {
+		h.logger.Error("failed to load homepage pinned posts", "error", err)
+		return nil
+	}
+
+	pinned := make([]store.Page, 0, homepagePinnedPostsLimit)
+	for _, p := range pages {
+		if p.PageType != "post" || (p.PublishedAt.Valid && p.PublishedAt.Time.After(asOf)) {
+			continue
+		}
+		pinned = append(pinned, p)
+		if len(pinned) == homepagePinnedPostsLimit {
+			break
+		}
+	}
+	return h.postViews(ctx, pinned, languageCode, langPrefix)
 }
 
 // The blog already has its recent posts from the listing's read transaction.

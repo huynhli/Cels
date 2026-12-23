@@ -1,0 +1,45 @@
+{{define "content"}}
+<div class="portfolio-home">
+    <section class="hero shell" aria-labelledby="hero-title">
+        <h1 id="hero-title" class="hero__title">{{if index .ThemeSettings "intro_line"}}{{index .ThemeSettings "intro_line"}}{{else}}Hi! I'm [Your Name], a [your role] from Toronto.{{end}}</h1>
+        <nav class="social-links" aria-label="Social profiles">
+            <a href="{{with index .ThemeSettings "linkedin_url"}}{{.}}{{else}}https://www.linkedin.com/{{end}}" target="_blank" rel="noopener noreferrer">LinkedIn <span aria-hidden="true">↗</span></a>
+            <a href="{{with index .ThemeSettings "uoft_url"}}{{.}}{{else}}https://www.utoronto.ca/{{end}}" target="_blank" rel="noopener noreferrer">U of T <span aria-hidden="true">↗</span></a>
+            <a href="{{with index .ThemeSettings "instagram_url"}}{{.}}{{else}}https://www.instagram.com/{{end}}" target="_blank" rel="noopener noreferrer">Instagram <span aria-hidden="true">↗</span></a>
+        </nav>
+    </section>
+
+    <section class="content-section shell" aria-labelledby="pinned-heading">
+        <div class="section-heading">
+            <div>
+                <h2 id="pinned-heading">Pinned articles</h2>
+            </div>
+        </div>
+        {{if .PinnedPosts}}
+        <div class="post-grid post-grid--pinned">
+            {{range .PinnedPosts}}{{template "post-card.html" .}}{{end}}
+        </div>
+        {{else}}
+        <p class="empty-note">Pinned posts will appear here. Add the <code>pinned</code> tag to a post in the admin editor.</p>
+        {{end}}
+    </section>
+
+    <section id="all-articles" class="content-section shell" aria-labelledby="all-heading">
+        <div class="section-heading section-heading--archive">
+            <div>
+                <h2 id="all-heading">All articles</h2>
+            </div>
+            {{if .Pagination.TotalItems}}<p class="archive-count">{{.Pagination.TotalItems}} {{if eq .Pagination.TotalItems 1}}post{{else}}posts{{end}}</p>{{end}}
+        </div>
+
+        {{if .AllPosts}}
+        <div class="post-grid">
+            {{range .AllPosts}}{{template "post-card.html" .}}{{end}}
+        </div>
+        {{template "pagination.html" .}}
+        {{else}}
+        <p class="empty-note">New writing will show up here.</p>
+        {{end}}
+    </section>
+</div>
+{{end}}

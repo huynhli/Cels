@@ -1,0 +1,11 @@
+{{define "header.html"}}
+<header class="site-header">
+    <div class="shell site-header__inner">
+        <a class="site-header__brand" href="{{.HomeURL}}">{{.SiteName}}</a>
+        <nav class="site-nav" aria-label="Main navigation">
+            {{range .Navigation}}<a href="{{.URL}}"{{if .IsActive}} aria-current="page"{{end}}>{{.Title}}</a>{{end}}
+        </nav>
+        {{if .ShowLanguagePicker}}{{template "language-switcher.html" .}}{{end}}
+    </div>
+</header>
+{{end}}

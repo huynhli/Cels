@@ -12,6 +12,8 @@
 /logs/
 .audit
 node_modules/
+.wrangler/
+/cloudflare/worker/.admin-bootstrap-*.sql
 
 # IDE specific files
 .idea/
@@ -24,9 +26,6 @@ node_modules/
 .DS_Store
 Thumbs.db
 
-# Local Claude settings (as per CLAUDE.md instructions)
-.claude/settings.local.json
-
 /cookies.txt
 /ocms
 /ocmsctl
@@ -36,6 +35,7 @@ custom/themes/*
 custom/modules/*
 !custom/themes/.gitkeep
 !custom/themes/starter/
+!custom/themes/toronto-portfolio/
 !custom/modules/.gitkeep
 !custom/modules/doc.go
 !custom/modules/imports_bookmarks.go
@@ -49,7 +49,6 @@ coverage.out
 coverage.html
 
 # Local content and browser artifacts
-/Claude outputs/
 /output/
 /.zap/
 /.local-oiv/

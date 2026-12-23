@@ -1,0 +1,13 @@
+{{define "footer.html"}}
+<footer class="site-footer">
+    <div class="shell site-footer__inner">
+        {{if or .FooterNav .StatusPageURL}}
+        <nav class="site-footer__links" aria-label="Footer links">
+            {{range .FooterNav}}<a href="{{.URL}}">{{.Title}}</a>{{end}}
+            {{with .StatusPageURL}}<a href="{{.}}">Status</a>{{end}}
+        </nav>
+        {{end}}
+        {{with privacyFooterLink $.LangCode}}{{.}}{{end}}
+    </div>
+</footer>
+{{end}}

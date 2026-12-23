@@ -1,0 +1,17 @@
+<article class="post-card">
+    {{if .FeaturedImage}}
+    <a class="post-card__media" href="{{.URL}}">
+        <img src="{{.FeaturedImage}}"
+             {{if or .FeaturedImageSmall .FeaturedImageMedium}}srcset="{{.FeaturedImage}}{{if .FeaturedImageSmall}}, {{.FeaturedImageSmall}} 400w{{end}}{{if .FeaturedImageMedium}}, {{.FeaturedImageMedium}} 800w{{end}}" sizes="(max-width: 680px) 100vw, (max-width: 1100px) 50vw, 33vw"{{end}}
+             alt="{{mediaAlt .FeaturedImageID $.LangCode .FeaturedImageAlt}}"
+             loading="lazy" decoding="async">
+    </a>
+    {{else}}
+    <div class="post-card__media post-card__media--empty" aria-hidden="true"><span>Notes &amp; ideas</span></div>
+    {{end}}
+    <div class="post-card__body">
+        <p class="post-card__date">{{if .PublishedAt}}<time datetime="{{.PublishedAt}}">{{formatDateLocale .PublishedAt $.LangCode}}</time>{{end}}</p>
+        <h3 class="post-card__title"><a href="{{.URL}}">{{.Title}}</a></h3>
+        {{if .Excerpt}}<p class="post-card__excerpt">{{.Excerpt}}</p>{{end}}
+    </div>
+</article>
