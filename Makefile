@@ -1,5 +1,5 @@
 .PHONY: build-ctl deploy server-setup server-migrate server-layout pull
-.PHONY: run stop restart build build-prod build-linux-amd64 build-linux-arm64 build-darwin-arm64 build-all-platforms test coverage coverage-html clean clean-db migrate-up migrate-down migrate-status migrate-create assets dev sqlc templ commit-prepare commit-do code-quality security-audit commit-prepare-local commit-do-local code-quality-local security-audit-local install-hooks install-git-guard install-test-gate check-no-absolute-paths
+.PHONY: run stop restart build build-prod build-linux-amd64 build-linux-arm64 build-darwin-arm64 build-all-platforms test coverage coverage-html clean clean-db migrate-up migrate-down migrate-status migrate-create assets dev sqlc templ install-hooks install-test-gate check-no-absolute-paths
 
 # Build variables
 BINARY_NAME=ocms
@@ -32,10 +32,6 @@ assets:
 install-hooks:
 	git config core.hooksPath .githooks
 	@echo "Configured git hooks path: .githooks"
-
-# Install the DSH git-approval gate (hooks.json + guard script + global rule)
-install-git-guard:
-	./scripts/install-git-guard.sh
 
 # Install the pre-push test gate. Links into $GIT_DIR/hooks, where the global
 # ~/.git-hooks/pre-push wrapper chains to it; install-hooks would bypass that
@@ -207,28 +203,3 @@ server-layout: build-ctl
 # Usage: make pull HOST=root@server.example.com SITE=site1 [PULL_OPTS=--no-logs]
 pull: build-ctl
 	"$(BUILD_DIR)/ocmsctl" pull $(HOST) $(SITE) $(PULL_OPTS)
-
-# Prepare and execute commit workflow (Codex/Claude-compatible)
-commit-prepare:
-	./scripts/codex-commands commit-prepare
-
-commit-do:
-	./scripts/codex-commands commit-do
-
-code-quality:
-	./scripts/codex-commands code-quality
-
-security-audit:
-	./scripts/codex-commands security-audit
-
-commit-prepare-local:
-	./scripts/codex-commands commit-prepare-local
-
-commit-do-local:
-	./scripts/codex-commands commit-do-local
-
-code-quality-local:
-	./scripts/codex-commands code-quality-local
-
-security-audit-local:
-	./scripts/codex-commands security-audit-local

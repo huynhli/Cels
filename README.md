@@ -46,6 +46,10 @@ OCMS_ENV=development OCMS_SESSION_SECRET=$(openssl rand -base64 32) \
 
 Source-build prerequisites — see [Prerequisites](#prerequisites) below.
 
+## Toronto portfolio site
+
+This checkout also includes a custom local-first portfolio theme. See [Toronto portfolio setup](docs/toronto-portfolio.md) for theme activation, local media, paginated article cards, and a private first-admin password.
+
 ## How it compares
 
 | Project | Lang | Single binary | Built-in admin | License | Active |
@@ -1070,11 +1074,6 @@ make assets
 OCMS_TEST_BROWSER=1 ./scripts/test-gate.sh
 ```
 
-To test a candidate Git tree, run
-`OCMS_TEST_BROWSER=1 ./scripts/codex/test-snapshot.sh <tree>`. The snapshot
-builds its own assets and uses the CLI bundled with its locked Playwright
-release. The local gate runs browser tests when browser mode is enabled.
-
 Check for vulnerabilities:
 ```bash
 govulncheck ./...
@@ -1124,71 +1123,6 @@ git commit -m "Update wiki submodule"
 
 ```bash
 git clone --recurse-submodules https://github.com/olegiv/ocms-go.git
-```
-
-## Claude Code Support Tools
-
-This project uses a shared submodule at `.claude/shared` containing reusable Claude Code extensions:
-
-- **Agents**: security-auditor, project-architect, code-quality-auditor
-- **Commands**: commit-prepare, commit-do, security-audit, setup-project-tools
-- **Global config**: CLAUDE.md rules and settings.json templates
-
-### Updating the Submodule
-
-To update the shared Claude Code tools to the latest version:
-
-```bash
-# Using the slash command (recommended)
-/update-submodule
-
-# Or manually
-git submodule update --remote --merge
-```
-
-If you are using Codex, Claude slash commands are not registered in the
-Codex UI and may show `No commands`. Use shell/make commands directly,
-or ask Codex in chat to run them.
-
-You can run slash-command equivalents through Claude CLI:
-
-```bash
-./scripts/codex/proxy-claude-command.sh /commit-prepare
-./scripts/codex/proxy-claude-command.sh /commit-do
-./scripts/codex/proxy-claude-command.sh /code-quality
-./scripts/codex/proxy-claude-command.sh /security-audit
-```
-
-Commit preparation tests a fresh snapshot before handing the tested diff to
-a tool-free draft session. Commit execution runs in a terminal and checks
-the staged tree and effective Git hooks before asking for approval.
-
-Quality and audit sessions use `--permission-mode dontAsk` and an explicit
-tool allowlist. Shell rules for project and package checks are exact, such
-as `go vet ./...` and `npm audit`. Git read commands accept arguments, so
-`git diff --output=<file>` can write a file. This is a best-effort fence.
-The audit launcher owns the report destination and saves the session's
-Markdown under `.audit/`.
-
-Codex wrapper commands (Claude proxy by default):
-
-```bash
-./scripts/codex-commands code-quality
-./scripts/codex-commands security-audit
-./scripts/codex-commands commit-prepare
-./scripts/codex-commands commit-do
-
-# Explicit local fallback scripts
-./scripts/codex-commands code-quality-local
-./scripts/codex-commands security-audit-local
-./scripts/codex-commands commit-prepare-local
-./scripts/codex-commands commit-do-local
-```
-
-After updating, stage and commit the submodule change if you want to keep it:
-```bash
-git add .claude/shared
-git commit -m "Update Claude Code shared submodule"
 ```
 
 ## Technology Stack

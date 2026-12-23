@@ -56,11 +56,6 @@ func TestReleaseVersionPolicy(t *testing.T) {
 	const prepare = `scripts/release-version.sh "v${input#v}"`
 	const validate = `version_no_v=$(scripts/release-version.sh "${GITHUB_REF_NAME}" 2>&1)`
 	root := filepath.Join("..", "..")
-	command := string(readWorkflowFile(t, filepath.Join(root, ".claude", "commands", "release-gh-prepare.md")))
-	preflight, _, found := strings.Cut(command, "## Hard preconditions")
-	if !found || !strings.Contains(preflight, "\n```bash\n"+prepare+"\n```\n") {
-		t.Error("/release-gh-prepare must run the shared validator before the release preconditions")
-	}
 	wf := readWorkflow(t, "release.yml")
 	validated := false
 	for _, step := range wf.Jobs["validate"].Steps {
@@ -605,49 +600,6 @@ func TestWorkflowActionsArePinned(t *testing.T) {
 }
 
 var ciTestGateCommand = regexp.MustCompile(`(?m)^[ \t]*\./scripts/test-gate\.sh[ \t]*$`)
-
-// TestCIChecksOutSharedTooling requires shared files for the templ pin and
-// shared tooling drift tests in both the Go and release workflows.
-func TestCIChecksOutSharedTooling(t *testing.T) {
-	checkoutCommand := regexp.MustCompile(`(?m)^\s*git submodule update --init\b.*\.claude/shared\s*$`)
-	for _, tc := range []struct {
-		workflow string
-		job      string
-	}{
-		{workflow: "go.yml", job: "verify"},
-		{workflow: "release.yml", job: "build"},
-	} {
-		t.Run(tc.workflow, func(t *testing.T) {
-			job, ok := readWorkflow(t, tc.workflow).Jobs[tc.job]
-			if !ok {
-				t.Fatalf("workflow has no %q job", tc.job)
-			}
-			checkout, tests := -1, -1
-			for i, step := range job.Steps {
-				if checkout < 0 && checkoutCommand.MatchString(step.Run) {
-					checkout = i
-					if step.If != nil || step.ContinueOnError != nil {
-						t.Errorf("checkout step %q is conditional or allowed to fail", step.Name)
-					}
-				}
-				if tests < 0 && (ciTestGateCommand.MatchString(step.Run) || strings.HasPrefix(strings.TrimSpace(step.Run), "go test ")) {
-					tests = i
-					if step.Env["OCMS_REQUIRE_SHARED_TOOLING"] != "1" {
-						t.Error("Test step does not set OCMS_REQUIRE_SHARED_TOOLING=1")
-					}
-				}
-			}
-			switch {
-			case tests < 0:
-				t.Fatal("workflow does not run the Go tests")
-			case checkout < 0:
-				t.Error("workflow does not check out the .claude/shared submodule")
-			case checkout > tests:
-				t.Error("workflow checks out the .claude/shared submodule after running the tests")
-			}
-		})
-	}
-}
 
 // TestCIRunsChromeRegressions catches workflow changes that let the browser
 // tests skip or let their failures pass CI.

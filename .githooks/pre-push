@@ -32,7 +32,7 @@ if ! $pushing; then
   exit 0
 fi
 
-# Submodules (wiki, .claude/shared) hold no Go code the suite builds.
+# The wiki submodule holds no Go code the suite builds.
 if ! git diff --quiet --ignore-submodules HEAD --; then
   echo "pre-push: tracked files have uncommitted changes; commit or stash them first." >&2
   exit 1

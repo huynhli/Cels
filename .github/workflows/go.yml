@@ -21,9 +21,6 @@ jobs:
     - name: Check for local absolute paths
       run: ./scripts/check-no-absolute-paths.sh --all
 
-    - name: Test Git guard and installer
-      run: python3 -B -m unittest discover -s dsh-git-guard -p 'test_*.py' -v
-
     - name: Set up Go
       uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
       with:
@@ -41,12 +38,6 @@ jobs:
     - name: Build
       run: go build -v ./cmd/ocms
 
-    # The Claude tooling drift tests (shared /code-quality rules, hook
-    # targets) read the .claude/shared submodule; without it they skip or
-    # check only the links, so the Test step requires it.
-    - name: Check out the shared Claude tooling
-      run: git submodule update --init .claude/shared
-
     - name: Ensure production-copy test tools are installed
       run: |
         if ! command -v sqlite3 || ! command -v rsync; then
@@ -61,7 +52,7 @@ jobs:
       env:
         OCMS_TEST_BROWSER: "1"
         OCMS_SESSION_SECRET: test-secret-key-32-bytes-long!!!
-        OCMS_REQUIRE_SHARED_TOOLING: "1"
+        OCMS_REQUIRE_FRONTEND_TEST_DEPS: "1"
 
     # ocmsctl drops root's rights to each site user; only root can test that.
     # TestRoot* run as root with nobody as the site user, and
