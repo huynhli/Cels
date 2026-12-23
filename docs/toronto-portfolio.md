@@ -53,3 +53,11 @@ article metadata in `public/post/index.html`.
 No third-party fonts, image hosts, or analytics are required. The importer
 uses locally served PDF.js and Mammoth libraries; their licenses are in
 `public/assets/vendor/`. The pinned package versions are in `package.json`.
+
+## Testing
+
+Run `npm run test:cloudflare` to check access to the document importer. For
+the upstream Go suite, use Linux with Go, GCC, Make, and Node installed, run
+`make assets`, then `go test ./...`. Git checks out text files with LF line
+endings for the shell scripts, embedded templates, and golden files used by
+these tests.
