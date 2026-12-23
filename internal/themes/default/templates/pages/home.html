@@ -1,0 +1,68 @@
+{{define "content"}}
+<div class="home-page">
+    {{/* Hero/Welcome Section */}}
+    {{if .HeroEnabled}}
+    <section class="hero">
+        <div class="hero-content">
+            <h1 class="hero-title">{{if .HeroTitle}}{{.HeroTitle}}{{else}}{{.SiteName}}{{end}}</h1>
+            {{if .HeroSubtitle}}<p class="hero-subtitle">{{.HeroSubtitle}}</p>{{end}}
+            {{if .HeroCTA}}
+            <a href="{{.HeroCTAURL}}" class="btn btn-primary">{{.HeroCTA}}</a>
+            {{end}}
+            {{range .DemoLinks}}
+            <a href="{{.URL}}" class="btn btn-secondary">{{.Title}}</a>
+            {{end}}
+        </div>
+        {{if .HeroImage}}
+        <div class="hero-image">
+            <img src="{{.HeroImage}}" alt="{{if .HeroTitle}}{{.HeroTitle}}{{else}}{{.SiteName}}{{end}}">
+        </div>
+        {{end}}
+    </section>
+    {{end}}
+
+    {{/* Static Content (if any) */}}
+    {{if .Page}}
+    <section class="home-content">
+        {{.Page.Body}}
+    </section>
+    {{end}}
+
+    {{/* Pages List - sorted by date desc */}}
+    {{if .RecentPages}}
+    <section class="posts-list-section">
+        <h2 class="section-title">{{TTheme $.LangCode "frontend.recent_posts"}}</h2>
+        <div class="posts-list">
+            {{range .RecentPages}}
+            <article class="post-item">
+                {{if .FeaturedImage}}
+                <div class="post-thumbnail">
+                    <a href="{{.URL}}">
+                        <img src="{{.FeaturedImage}}"
+                             srcset="{{.FeaturedImage}} 150w{{if .FeaturedImageSmall}}, {{.FeaturedImageSmall}} 400w{{end}}{{if .FeaturedImageMedium}}, {{.FeaturedImageMedium}} 800w{{end}}"
+                             sizes="(max-width: 768px) 100vw, 200px"
+                             alt="{{.Title}}"
+                             loading="lazy">
+                    </a>
+                </div>
+                {{end}}
+                <div class="post-content">
+                    <h3 class="post-title"><a href="{{.URL}}">{{.Title}}</a></h3>
+                    <div class="post-meta">
+                        {{if .PublishedAt}}<time datetime="{{.PublishedAt}}">{{formatDateLocale .PublishedAt $.LangCode}}</time>{{end}}
+                        {{if .Category}}<span class="post-category">in <a href="{{.Category.URL}}">{{.Category.Name}}</a></span>{{end}}
+                    </div>
+                    {{if .Excerpt}}<p class="post-excerpt">{{.Excerpt}}</p>{{end}}
+                </div>
+            </article>
+            {{end}}
+        </div>
+        {{if .ShowAllPostsLink}}
+        <div class="section-footer">
+            <a href="{{.LangPrefix}}/blog" class="btn btn-secondary">{{TTheme $.LangCode "frontend.view_all_posts"}}</a>
+        </div>
+        {{end}}
+    </section>
+    {{end}}
+</div>
+{{end}}

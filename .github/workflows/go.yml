@@ -1,0 +1,96 @@
+# This workflow will build a golang project
+# For more information see: https://docs.github.com/en/actions/automating-builds-and-tests/building-and-testing-go
+
+name: Go
+permissions:
+  contents: read
+
+on:
+  push:
+    branches: [ "master" ]
+  pull_request:
+    branches: [ "master" ]
+
+jobs:
+
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+    - name: Check for local absolute paths
+      run: ./scripts/check-no-absolute-paths.sh --all
+
+    - name: Set up Go
+      uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+      with:
+        go-version-file: go.mod
+
+    - name: Set up Node.js
+      uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+      with:
+        node-version: '24'
+        cache: 'npm'
+
+    - name: Build assets
+      run: make assets
+
+    - name: Build
+      run: go build -v ./cmd/ocms
+
+    - name: Ensure production-copy test tools are installed
+      run: |
+        if ! command -v sqlite3 || ! command -v rsync; then
+          sudo apt-get update
+          sudo apt-get install -y sqlite3 rsync
+        fi
+
+    - name: Test
+      run: |
+        google-chrome --version
+        ./scripts/test-gate.sh
+      env:
+        OCMS_TEST_BROWSER: "1"
+        OCMS_SESSION_SECRET: test-secret-key-32-bytes-long!!!
+        OCMS_REQUIRE_FRONTEND_TEST_DEPS: "1"
+
+    # ocmsctl drops root's rights to each site user; only root can test that.
+    # TestRoot* run as root with nobody as the site user, and
+    # OCMS_REQUIRE_ROOT_TESTS fails them instead of skipping. Root keeps its
+    # own Go caches, so the steps after this one can still write theirs.
+    # shell: bash adds pipefail (the default shell lacks it), so a failing
+    # test fails the step through tee.
+    - name: Root tests (ocmsctl privilege drops)
+      shell: bash
+      run: |
+        sudo env "PATH=$PATH" HOME=/root GOCACHE=/tmp/root-go-cache GOMODCACHE=/tmp/root-go-mod \
+          OCMS_SESSION_SECRET="$OCMS_SESSION_SECRET" OCMS_REQUIRE_ROOT_TESTS=1 \
+          go test -count=1 -v -run '^TestRoot' ./cmd/ocmsctl/ | tee "$RUNNER_TEMP/root-tests.log"
+        # A pattern that matches no test passes too, and a skip hides one.
+        grep '^--- PASS: TestRoot' "$RUNNER_TEMP/root-tests.log"
+        if grep -E -e '--- (FAIL|SKIP)' "$RUNNER_TEMP/root-tests.log"; then exit 1; fi
+      env:
+        OCMS_SESSION_SECRET: test-secret-key-32-bytes-long!!!
+
+    # The settings tests drive saves and request-time reads concurrently;
+    # only the race detector turns a missing lock into a failure.
+    - name: Race tests (module settings locks)
+      run: go test -race -count=1 -run 'Settings' ./modules/...
+      env:
+        OCMS_SESSION_SECRET: test-secret-key-32-bytes-long!!!
+
+    # The server stop, the request timeout's panic recovery and the Event Log
+    # writer run work in goroutines of their own, and concurrent requests
+    # call the settings retry gate.
+    - name: Race tests (server lifecycle, request timeout, event log, modules)
+      run: go test -race -count=1 ./cmd/ocms/ ./internal/middleware/ ./internal/logging/ ./internal/module/
+      env:
+        OCMS_SESSION_SECRET: test-secret-key-32-bytes-long!!!
+
+    - name: Vulnerability scan (Go)
+      run: |
+        go install golang.org/x/vuln/cmd/govulncheck@v1.9.0
+        govulncheck ./...
+
+    - name: Vulnerability scan (npm)
+      run: npm audit --audit-level=high

@@ -1,0 +1,54 @@
+/data/
+/web/static/dist/*
+!/web/static/dist/.gitkeep
+/uploads/
+.env*
+*.api_keys
+/bin/
+# The release workflow's staging and archives: untracked files there would
+# record a release build as modified (+dirty in `ocmsctl version`).
+/build/
+/release/
+/logs/
+.audit
+node_modules/
+.wrangler/
+/cloudflare/worker/.admin-bootstrap-*.sql
+
+# IDE specific files
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# OS specific files
+.DS_Store
+Thumbs.db
+
+/cookies.txt
+/ocms
+/ocmsctl
+
+# User content directory
+custom/themes/*
+custom/modules/*
+!custom/themes/.gitkeep
+!custom/themes/starter/
+!custom/themes/toronto-portfolio/
+!custom/modules/.gitkeep
+!custom/modules/doc.go
+!custom/modules/imports_bookmarks.go
+!custom/modules/bookmarks/
+
+# Cross-site build lock (see site.mk)
+.site-build.lock/
+
+# Test coverage artifacts
+coverage.out
+coverage.html
+
+# Local content and browser artifacts
+/output/
+/.zap/
+/.local-oiv/

@@ -1,0 +1,254 @@
+// Copyright (c) 2025-2026 Oleg Ivanchenko
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+package handler
+
+import (
+	"context"
+	"database/sql"
+	"errors"
+	"io"
+	"log/slog"
+	"net/http"
+	"strings"
+
+	"github.com/olegiv/ocms-go/internal/i18n"
+	"github.com/olegiv/ocms-go/internal/middleware"
+	"github.com/olegiv/ocms-go/internal/render"
+)
+
+// flashAndRedirect sets a flash message and redirects to the given URL.
+// Uses http.StatusSeeOther (303) for POST/PUT/DELETE redirects.
+func flashAndRedirect(w http.ResponseWriter, r *http.Request, renderer *render.Renderer, redirectURL, message, messageType string) {
+	renderer.SetFlash(r, message, messageType)
+	http.Redirect(w, r, redirectURL, http.StatusSeeOther)
+}
+
+// flashError sets an error flash message and redirects to the given URL.
+func flashError(w http.ResponseWriter, r *http.Request, renderer *render.Renderer, redirectURL, message string) {
+	flashAndRedirect(w, r, renderer, redirectURL, message, "error")
+}
+
+// flashSuccess sets a success flash message and redirects to the given URL.
+func flashSuccess(w http.ResponseWriter, r *http.Request, renderer *render.Renderer, redirectURL, message string) {
+	flashAndRedirect(w, r, renderer, redirectURL, message, "success")
+}
+
+// parseFormOrRedirect parses the request form and redirects with an error message on failure.
+// Returns true if parsing succeeded, false if it failed (and redirect was performed).
+func parseFormOrRedirect(w http.ResponseWriter, r *http.Request, renderer *render.Renderer, redirectURL string) bool {
+	if err := r.ParseForm(); err != nil {
+		flashError(w, r, renderer, redirectURL, "Invalid form data")
+		return false
+	}
+	return true
+}
+
+// logAndHTTPError logs an error and writes an HTTP error response.
+func logAndHTTPError(w http.ResponseWriter, message string, statusCode int, logMsg string, args ...any) {
+	slog.Error(logMsg, args...)
+	http.Error(w, message, statusCode)
+}
+
+// logAndInternalError logs an error and writes a 500 Internal Server Error response.
+func logAndInternalError(w http.ResponseWriter, logMsg string, args ...any) {
+	logAndHTTPError(w, "Internal Server Error", http.StatusInternalServerError, logMsg, args...)
+}
+
+// writeDeleteError sends the refusal text to the admin's HTMX error toast.
+func writeDeleteError(w http.ResponseWriter, message string) {
+	w.Header().Set("HX-Reswap", "none")
+	w.Header().Set("Content-Type", "text/plain; charset=utf-8")
+	w.WriteHeader(http.StatusBadRequest)
+	if _, err := io.WriteString(w, message); err != nil {
+		slog.Debug("failed to write delete error response", "error", err)
+	}
+}
+
+// =============================================================================
+// GENERIC ENTITY FETCHING HELPERS
+// =============================================================================
+
+// requireEntityWithRedirect fetches an entity by ID using the provided query function.
+// On error, it sets a flash message and redirects. Returns the entity and true if successful,
+// or zero value and false if an error occurred (redirect already performed).
+//
+// Example usage:
+//
+//	page, ok := requireEntityWithRedirect(w, r, h.renderer, "/admin/pages", "page", id,
+//	    func(id int64) (store.Page, error) { return h.queries.GetPageByID(r.Context(), id) })
+func requireEntityWithRedirect[T any](
+	w http.ResponseWriter,
+	r *http.Request,
+	renderer *render.Renderer,
+	redirectURL string,
+	entityName string,
+	id int64,
+	queryFn func(id int64) (T, error),
+) (T, bool) {
+	var zero T
+	entity, err := queryFn(id)
+	if err != nil {
+		if errors.Is(err, sql.ErrNoRows) {
+			flashError(w, r, renderer, redirectURL, entityName+" not found")
+		} else {
+			slog.Error("failed to get "+entityName, "error", err, entityName+"_id", id)
+			flashError(w, r, renderer, redirectURL, "Error loading "+entityName)
+		}
+		return zero, false
+	}
+	return entity, true
+}
+
+// requireEntityWithError fetches an entity by ID using the provided query function.
+// On error, it writes an HTTP error response. Returns the entity and true if successful,
+// or zero value and false if an error occurred (response already written).
+//
+// Example usage:
+//
+//	page, ok := requireEntityWithError(w, "page", id,
+//	    func(id int64) (store.Page, error) { return h.queries.GetPageByID(r.Context(), id) })
+func requireEntityWithError[T any](
+	w http.ResponseWriter,
+	entityName string,
+	id int64,
+	queryFn func(id int64) (T, error),
+) (T, bool) {
+	var zero T
+	entity, err := queryFn(id)
+	if err != nil {
+		if errors.Is(err, sql.ErrNoRows) {
+			http.Error(w, entityName+" not found", http.StatusNotFound)
+		} else {
+			slog.Error("failed to get "+entityName, "error", err, entityName+"_id", id)
+			http.Error(w, "Internal Server Error", http.StatusInternalServerError)
+		}
+		return zero, false
+	}
+	return entity, true
+}
+
+// requireEntityWithJSONError fetches an entity by ID using the provided query function.
+// On error, it writes a JSON error response. Returns the entity and true if successful,
+// or zero value and false if an error occurred (response already written).
+//
+// Example usage:
+//
+//	menu, ok := requireEntityWithJSONError(w, "Menu", id,
+//	    func(id int64) (store.Menu, error) { return h.queries.GetMenuByID(r.Context(), id) })
+func requireEntityWithJSONError[T any](
+	w http.ResponseWriter,
+	entityName string,
+	id int64,
+	queryFn func(id int64) (T, error),
+) (T, bool) {
+	var zero T
+	entity, err := queryFn(id)
+	if err != nil {
+		if errors.Is(err, sql.ErrNoRows) {
+			writeJSONError(w, http.StatusNotFound, entityName+" not found")
+		} else {
+			slog.Error("failed to get "+entityName, "error", err, entityName+"_id", id)
+			writeJSONError(w, http.StatusInternalServerError, "Internal Server Error")
+		}
+		return zero, false
+	}
+	return entity, true
+}
+
+// requireEntityWithCustomError fetches an entity by ID using the provided query function.
+// On error, it calls the provided error handler. Returns the entity and true if successful,
+// or zero value and false if an error occurred (error handler already called).
+//
+// Example usage:
+//
+//	apiKey, ok := requireEntityWithCustomError(w, "API key", id,
+//	    func(id int64) (store.ApiKey, error) { return h.queries.GetAPIKeyByID(r.Context(), id) },
+//	    writeDeleteError)
+func requireEntityWithCustomError[T any](
+	w http.ResponseWriter,
+	entityName string,
+	id int64,
+	queryFn func(id int64) (T, error),
+	errorHandler func(http.ResponseWriter, string),
+) (T, bool) {
+	var zero T
+	entity, err := queryFn(id)
+	if err != nil {
+		if errors.Is(err, sql.ErrNoRows) {
+			errorHandler(w, entityName+" not found")
+		} else {
+			slog.Error("failed to get "+entityName, "error", err, entityName+"_id", id)
+			errorHandler(w, "Error loading "+entityName)
+		}
+		return zero, false
+	}
+	return entity, true
+}
+
+// =============================================================================
+// DELETE OPERATION HELPERS
+// =============================================================================
+
+// deleteEntityParams holds parameters for a generic delete operation.
+type deleteEntityParams[T any] struct {
+	EntityName     string                             // e.g., "tag", "category"
+	IDField        string                             // e.g., "tag_id", "category_id"
+	RedirectURL    string                             // URL to redirect after success
+	SuccessMessage string                             // Flash message on success
+	RequireFn      func(int64) (T, bool)              // function to fetch and validate entity
+	DeleteFn       func(context.Context, int64) error // function to delete entity
+	GetSlug        func(T) string                     // function to get slug for logging
+}
+
+// handleDeleteEntity performs a generic delete operation with HTMX support.
+func handleDeleteEntity[T any](w http.ResponseWriter, r *http.Request, renderer *render.Renderer, p deleteEntityParams[T]) {
+	id, err := ParseIDParam(r)
+	if err != nil {
+		http.Error(w, "Invalid "+p.EntityName+" ID", http.StatusBadRequest)
+		return
+	}
+
+	entity, ok := p.RequireFn(id)
+	if !ok {
+		return
+	}
+
+	if err = p.DeleteFn(r.Context(), id); err != nil {
+		slog.Error("failed to delete "+p.EntityName, "error", err, p.IDField, id)
+		http.Error(w, "Error deleting "+p.EntityName, http.StatusInternalServerError)
+		return
+	}
+
+	slog.Info(p.EntityName+" deleted", p.IDField, id, "slug", p.GetSlug(entity), "deleted_by", middleware.GetUserID(r))
+
+	// For HTMX requests, return empty response (row removed)
+	if r.Header.Get("HX-Request") == "true" {
+		w.WriteHeader(http.StatusOK)
+		return
+	}
+
+	// For regular requests, redirect
+	flashSuccess(w, r, renderer, p.RedirectURL, p.SuccessMessage)
+}
+
+// =============================================================================
+// LANGUAGE PREFERENCE HELPERS
+// =============================================================================
+
+// setLanguagePreference saves the signed-in preference and redirects back.
+func setLanguagePreference(w http.ResponseWriter, r *http.Request, renderer *render.Renderer, fallbackURL string) {
+	renderer.SetAdminLang(r, selectedUILanguage(r))
+	if _, err := r.Cookie(middleware.AdminLanguageCookieName); err == nil {
+		middleware.ClearAdminLanguageCookie(w)
+	}
+	middleware.SafeRefererRedirect(w, r, fallbackURL)
+}
+
+func selectedUILanguage(r *http.Request) string {
+	lang := strings.ToLower(r.FormValue("lang"))
+	if i18n.IsSupported(lang) {
+		return lang
+	}
+	return "en"
+}

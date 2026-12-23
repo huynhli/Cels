@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="{{if .LangCode}}{{.LangCode}}{{else}}en{{end}}" {{if .LangDirection}}dir="{{.LangDirection}}"{{end}} class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="X-UA-Compatible" content="ie=edge">
+    <meta name="generator" content="oCMS - https://ocms.tech">
+
+    <!-- SEO Meta Tags -->
+    <title>{{if .Title}}{{.Title}} - {{end}}{{.SiteName}}</title>
+    {{if .MetaDescription}}<meta name="description" content="{{.MetaDescription}}">{{end}}
+    {{if .MetaKeywords}}<meta name="keywords" content="{{.MetaKeywords}}">{{end}}
+    {{if .Robots}}<meta name="robots" content="{{.Robots}}">{{end}}
+
+    <!-- hreflang links for multi-language SEO -->
+    {{range .FeedLinks}}
+    <link rel="alternate" type="{{.MIMEType}}" title="{{.Title}}" href="{{.URL}}">
+    {{end}}
+    {{range .HrefLangs}}
+    <link rel="alternate" hreflang="{{.Lang}}" href="{{.Href}}">
+    {{end}}
+
+    <!-- Open Graph -->
+    <meta property="og:type" content="{{if .Page}}article{{else}}website{{end}}">
+    <meta property="og:title" content="{{if .Title}}{{.Title}}{{else}}{{.SiteName}}{{end}}">
+    <meta property="og:site_name" content="{{.SiteName}}">
+    {{if .OGURL}}<meta property="og:url" content="{{.OGURL}}">{{end}}
+    {{if .OGImage}}<meta property="og:image" content="{{.OGImage}}">{{else if .FeaturedImage}}<meta property="og:image" content="{{.FeaturedImage}}">{{end}}
+    {{if .OGImageWidth}}<meta property="og:image:width" content="{{.OGImageWidth}}">{{end}}
+    {{if .OGImageHeight}}<meta property="og:image:height" content="{{.OGImageHeight}}">{{end}}
+    {{if .OGImageType}}<meta property="og:image:type" content="{{.OGImageType}}">{{end}}
+    {{if .MetaDescription}}<meta property="og:description" content="{{.MetaDescription}}">{{end}}
+
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="{{if .Title}}{{.Title}}{{else}}{{.SiteName}}{{end}}">
+    {{if .MetaDescription}}<meta name="twitter:description" content="{{.MetaDescription}}">{{end}}
+    {{if .OGImage}}<meta name="twitter:image" content="{{.OGImage}}">{{else if .FeaturedImage}}<meta name="twitter:image" content="{{.FeaturedImage}}">{{end}}
+
+    <!-- JSON-LD Structured Data -->
+    {{if .JSONLD}}
+    <script nonce="{{.CSPNonce}}" type="application/ld+json">
+{{.JSONLD}}
+    </script>
+    {{end}}
+
+    <!-- Canonical URL -->
+    {{if .Canonical}}<link rel="canonical" href="{{.Canonical}}">{{end}}
+
+    <!-- Theme CSS -->
+    <link rel="stylesheet" href="/themes/developer/static/css/theme.css?v={{with .Site.Theme}}{{.Version}}{{end}}">
+
+    <!-- Prism.js syntax highlighting -->
+    <link rel="stylesheet" href="/static/dist/css/prism.css">
+
+    <!-- Theme Settings CSS Variables -->
+    {{if index .ThemeSettings "accent_color"}}
+    <style>
+        :root {
+            --dev-accent: {{index .ThemeSettings "accent_color"}};
+            --dev-link: {{index .ThemeSettings "accent_color"}};
+        }
+    </style>
+    {{end}}
+
+    <!-- Custom CSS -->
+    {{if .CustomCSS}}
+    <style>{{.CustomCSS | safeCSS}}</style>
+    {{end}}
+
+    <!-- Favicon (served from theme settings or default) -->
+    <link rel="icon" href="/favicon.ico" type="image/x-icon">
+
+    <!-- Privacy/Consent scripts - MUST be before analytics for Google Consent Mode v2 -->
+    {{privacyHead .CSPNonce}}
+
+    <!-- External analytics tracking scripts (head) -->
+    {{analyticsExtHead .CSPNonce}}
+
+    <!-- External embed scripts (head) -->
+    {{embedHead .CSPNonce .PageOrigin}}
+
+    {{block "head" .}}{{end}}
+    {{.EnableSnippets}}
+</head>
+<body class="{{if .BodyClass}}{{.BodyClass}}{{end}}">
+    <!-- Informer notification bar (top of page) -->
+    {{informerBar .CSPNonce}}
+
+    <!-- External analytics tracking scripts (body - noscript fallbacks) -->
+    {{analyticsExtBody .CSPNonce}}
+
+    <div class="dev-layout">
+        {{template "header.html" .}}
+
+        <main class="dev-main">
+            <div class="dev-container">
+                {{template "breadcrumbs.html" .}}
+                {{template "content" .}}
+            </div>
+        </main>
+
+        {{template "footer.html" .}}
+    </div>
+
+    <!-- Alpine.js Collapse Plugin (must load before Alpine) -->
+    <script nonce="{{.CSPNonce}}" defer src="{{ scriptURL "/static/dist/js/alpine-collapse.min.js" }}" integrity="sha384-NArNwzWsUSF+kY2lgW4YriEkjLqi+J+za6HrENUn/3nZqkBnWbxV22kCJEK5Uu6n" crossorigin="anonymous"></script>
+    <!-- Alpine.js CSP build -->
+    <script nonce="{{.CSPNonce}}" defer src="{{ scriptURL "/static/dist/js/alpine.min.js" }}" integrity="sha384-ZhqDvbMi8/X+HL8i7aCYebHXgRRPShaPu/q79YlMyhkNawHdYdgmdAiASCiEVaZ8" crossorigin="anonymous"></script>
+    <!-- Theme JavaScript -->
+    <script nonce="{{.CSPNonce}}" src="{{ scriptURL "/themes/developer/static/js/theme.js" }}"></script>
+    <!-- Prism.js syntax highlighting -->
+    <script nonce="{{.CSPNonce}}" src="{{ scriptURL "/static/dist/js/prism-bundle.min.js" }}" integrity="sha384-/HRXpyLsWgi91NKkl3jPRfbRhgj2vlv4f6wwxcmGEe9hKePmXqpOaPf9B1uk1jeL" crossorigin="anonymous"></script>
+    <!-- Image lightbox -->
+    <script nonce="{{.CSPNonce}}" src="/static/dist/js/lightbox.js"></script>
+    {{block "scripts" .}}{{end}}
+
+    <!-- External embed scripts (body - chat widgets, etc.) -->
+    {{embedBody .CSPNonce .PageOrigin}}
+</body>
+</html>

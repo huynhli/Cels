@@ -1,0 +1,232 @@
+// Auth page styles
+@use 'sass:color';
+@use 'variables' as *;
+
+.auth-container {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    padding: $spacing-4;
+    background: linear-gradient(135deg, $gray-100 0%, $gray-200 100%);
+    position: relative;
+}
+
+// Language selector for auth pages
+.auth-lang-form {
+    position: absolute;
+    top: $spacing-4;
+    right: $spacing-4;
+    margin: 0;
+}
+
+.auth-lang-selector {
+    display: flex;
+    align-items: center;
+    gap: $spacing-1;
+    padding: $spacing-2 $spacing-3;
+    color: $gray-600;
+    background: $white;
+    border-radius: $radius-md;
+    box-shadow: $shadow-sm;
+    cursor: pointer;
+    transition: all $transition-fast;
+
+    &:hover {
+        color: $gray-900;
+        box-shadow: $shadow-md;
+    }
+
+    svg {
+        flex-shrink: 0;
+    }
+}
+
+.auth-lang-select {
+    appearance: none;
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    background: transparent;
+    border: none;
+    padding: $spacing-1 $spacing-4 $spacing-1 $spacing-1;
+    font-size: $font-size-sm;
+    font-weight: $font-weight-medium;
+    color: inherit;
+    cursor: pointer;
+
+    &:focus {
+        outline: none;
+    }
+}
+
+.auth-card {
+    width: 100%;
+    max-width: 400px;
+    padding: $spacing-8;
+    background: $white;
+    border-radius: $radius-xl;
+    box-shadow: $shadow-lg;
+}
+
+.auth-header {
+    text-align: center;
+    margin-bottom: $spacing-8;
+}
+
+.auth-title {
+    font-size: $font-size-3xl;
+    font-weight: $font-weight-bold;
+    color: $primary;
+    margin-bottom: $spacing-2;
+}
+
+.auth-subtitle {
+    font-size: $font-size-base;
+    color: $gray-500;
+}
+
+.auth-form {
+    display: flex;
+    flex-direction: column;
+    gap: $spacing-5;
+}
+
+// Form elements
+.form-group {
+    display: flex;
+    flex-direction: column;
+    gap: $spacing-2;
+}
+
+.form-label {
+    font-size: $font-size-sm;
+    font-weight: $font-weight-medium;
+    color: $gray-700;
+}
+
+.form-input {
+    width: 100%;
+    padding: $spacing-3 $spacing-4;
+    font-size: $font-size-base;
+    line-height: $line-height-normal;
+    color: $gray-900;
+    background: $white;
+    border: 1px solid $gray-300;
+    border-radius: $radius-md;
+    transition: border-color $transition-fast, box-shadow $transition-fast;
+
+    &::placeholder {
+        color: $gray-400;
+    }
+
+    &:focus {
+        outline: none;
+        border-color: $primary;
+        box-shadow: 0 0 0 3px rgba($primary, 0.1);
+    }
+
+    &:disabled {
+        background: $gray-100;
+        cursor: not-allowed;
+    }
+}
+
+.form-error {
+    font-size: $font-size-sm;
+    color: $error;
+}
+
+// Buttons
+.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: $spacing-3 $spacing-5;
+    font-size: $font-size-base;
+    font-weight: $font-weight-medium;
+    line-height: $line-height-normal;
+    text-decoration: none;
+    border: none;
+    border-radius: $radius-md;
+    cursor: pointer;
+    transition: background-color $transition-fast, transform $transition-fast;
+
+    &:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+    }
+
+    &:active:not(:disabled) {
+        transform: scale(0.98);
+    }
+}
+
+.btn-primary {
+    color: $white;
+    background-color: $primary;
+
+    &:hover:not(:disabled) {
+        background-color: $primary-dark;
+        color: $white;
+    }
+}
+
+.btn-secondary {
+    color: $gray-700;
+    background-color: $gray-200;
+
+    &:hover:not(:disabled) {
+        background-color: $gray-300;
+    }
+}
+
+.btn-danger {
+    color: $white;
+    background-color: $error;
+
+    &:hover:not(:disabled) {
+        background-color: color.adjust($error, $lightness: -10%);
+    }
+}
+
+.btn-block {
+    width: 100%;
+}
+
+.btn-sm {
+    padding: $spacing-2 $spacing-3;
+    font-size: $font-size-sm;
+}
+
+.btn-lg {
+    padding: $spacing-4 $spacing-6;
+    font-size: $font-size-lg;
+}
+
+// Captcha group
+.captcha-group {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin-bottom: $spacing-4;
+
+    // hCaptcha widget container
+    .h-captcha {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+
+        // Increase iframe height to accommodate test mode warning text
+        // hCaptcha sets inline height of 76px which clips the warning
+        iframe {
+            height: 100px !important;
+            min-height: 100px !important;
+        }
+    }
+
+    // hCaptcha iframe container
+    > div,
+    iframe {
+        max-width: 100%;
+    }
+}

@@ -1,0 +1,129 @@
+# fly.toml app configuration file generated for ocms-demo on 2026-02-05T16:03:35+01:00
+#
+# See https://fly.io/docs/reference/configuration/ for information about how to use this file.
+#
+
+app = 'ocms-demo'
+primary_region = 'fra'
+# On the stop signal the app drains requests for up to 30 seconds, waits up
+# to 5 more for handlers still running, records the stop (up to 5), and
+# gives its shutdown steps up to 10 and its Event Log writer up to 3. Fly's
+# default of 5 seconds would kill it mid-drain;
+# TestStopGracePeriodsCoverTheDrain keeps this at or above what the app
+# needs.
+kill_timeout = 60
+
+[build]
+  dockerfile = 'Dockerfile'
+
+  [build.args]
+    VERSION = 'demo'
+
+[env]
+  GOMEMLIMIT = '200MiB'  # Let Go runtime optimize GC within memory budget
+  OCMS_ACTIVE_THEME = 'developer'
+  OCMS_CUSTOM_DIR = '/app/custom'
+  OCMS_DB_PATH = '/app/data/ocms.db'
+  OCMS_DEMO_MODE = 'true'
+  OCMS_DO_SEED = 'true'
+  OCMS_ENV = 'production'
+  OCMS_LOG_LEVEL = 'info'
+  OCMS_SERVER_HOST = '0.0.0.0'
+  OCMS_SERVER_PORT = '8080'
+  # site_url ships empty (migration 20260130235529 inserts a blank row) and is
+  # otherwise only settable through the admin UI, so the sitemap and the
+  # agent-discovery documents answer 503 until it is filled in. Setting it here
+  # keeps it correct across redeploys and demo resets.
+  OCMS_SITE_URL = 'https://ocms-demo.fly.dev'
+  OCMS_UPLOADS_DIR = '/app/data/uploads'
+  # Fly's proxy forwards every visitor. Without trusting it, oCMS sees one
+  # address for all of them: Sentinel then auto-banned that address after a
+  # scanner hit /.env/.env and locked the whole demo out (6 December 2026).
+  # Entries: the proxy peer of the current machine, then the app's
+  # dedicated IPv6 and shared IPv4, which Fly puts last in X-Forwarded-For.
+  # The peer was taken from the address Sentinel banned; an observation, not
+  # a rule, is that it pairs with the machine's own 172.19.x address.
+  # Verify it with the first probe of docs/mcp-staging-fly.md, section 7.
+  # - A replaced machine has a new peer. Until it is listed the demo stays
+  #   up (Sentinel never auto-bans private addresses), but all visitors
+  #   share one address for rate limits and login lockout, auto-bans stop,
+  #   and oCMS logs a warning naming the untrusted proxy. The deploy.sh
+  #   attribution probe fails in that state.
+  # - A changed public address could lock its visitors out again, so
+  #   deploy.sh refuses to deploy until every address of ocms-demo.fly.dev
+  #   is listed.
+  OCMS_TRUSTED_PROXIES = '172.16.6.106,2a09:8280:1::cf:f0e6:0,66.241.124.107'
+  # Disable production security enforcement checks for demo instance
+  OCMS_REQUIRE_API_ALLOWED_CIDRS = 'false'
+  OCMS_REQUIRE_BLOCK_SUSPICIOUS_PAGE_HTML = 'false'
+  OCMS_REQUIRE_API_KEY_SOURCE_CIDRS = 'false'
+  OCMS_REQUIRE_API_KEY_EXPIRY = 'false'
+  OCMS_REQUIRE_WEBHOOK_ALLOWED_HOSTS = 'false'
+  OCMS_REQUIRE_EMBED_ALLOWED_UPSTREAM_HOSTS = 'false'
+  # No hCaptcha keys are provisioned for the demo, so form captcha cannot be
+  # required: with OCMS_REQUIRE_FORM_CAPTCHA=true every public form 503s (see
+  # internal/handler/forms.go). Leave false unless hCaptcha keys are added via
+  # `fly secrets set OCMS_HCAPTCHA_SITE_KEY=... OCMS_HCAPTCHA_SECRET_KEY=...`.
+  OCMS_REQUIRE_FORM_CAPTCHA = 'false'
+  # The demo's seeded accounts are shared by every visitor, so demo mode turns
+  # two-factor authentication off: one visitor's authenticator would lock the
+  # others out. Requiring it would also need an OCMS_MFA_KEY nobody can use.
+  OCMS_REQUIRE_MFA = 'false'
+  # The migrator module is active in this demo's database (it predates
+  # AllowedEnvs) and registers admin routes reachable with the published demo
+  # credentials. Rather than lifting OCMS_REQUIRE_MIGRATOR_ALLOWED_DB_HOSTS,
+  # satisfy the startup posture audit with a name that can never resolve:
+  # .invalid is reserved by RFC 6761, so a connection attempt fails at DNS.
+  # Not 'localhost' — the allowlist matches hostnames only, so allowing it
+  # would cover every local port including this server's own listener, where a
+  # database driver would park a request until its handshake times out. The
+  # routes that dial a host are also blocked in demo mode.
+  OCMS_MIGRATOR_ALLOWED_DB_HOSTS = 'db.invalid'
+
+[processes]
+  app = '/app/ocms'
+
+[[mounts]]
+  source = 'ocms_data'
+  destination = '/app/data'
+  initial_size = '1gb'
+
+[http_service]
+  internal_port = 8080
+  force_https = true
+  auto_stop_machines = 'stop'
+  auto_start_machines = true
+  min_machines_running = 0
+  processes = ['app']
+
+  [http_service.concurrency]
+    type = 'requests'
+    hard_limit = 250
+    soft_limit = 200
+
+[checks]
+  [checks.liveness]
+    port = 8080
+    type = 'http'
+    interval = '30s'
+    timeout = '5s'
+    grace_period = '10s'
+    path = '/health/live'
+
+  [checks.readiness]
+    port = 8080
+    type = 'http'
+    interval = '15s'
+    timeout = '5s'
+    grace_period = '10s'
+    path = '/health/ready'
+
+[[restart]]
+  policy = 'always'
+
+[[vm]]
+  memory = '256mb'
+  cpu_kind = 'shared'
+  cpus = 1
+  memory_mb = 256
+

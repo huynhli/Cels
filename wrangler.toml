@@ -1,0 +1,10 @@
+name = "toronto-portfolio"
+compatibility_date = "2026-12-23"
+pages_build_output_dir = "./public"
+
+[limits]
+cpu_ms = 10
+
+[[services]]
+binding = "CMS_API"
+service = "toronto-portfolio-api"

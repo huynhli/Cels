@@ -1,0 +1,130 @@
+{{define "content"}}
+<div class="dev-home">
+    {{/* Terminal-style Hero */}}
+    {{if .HeroEnabled}}
+    <section class="dev-hero">
+        <div class="dev-terminal">
+            <div class="dev-terminal-header">
+                <span class="dev-terminal-dot red"></span>
+                <span class="dev-terminal-dot yellow"></span>
+                <span class="dev-terminal-dot green"></span>
+                <span class="dev-terminal-title">~/{{.SiteName | lower}}</span>
+            </div>
+            <div class="dev-terminal-body">
+                <div class="dev-terminal-line">
+                    <span class="dev-prompt">$</span>
+                    <span class="dev-command">cat welcome.txt</span>
+                </div>
+                {{if ne (index .ThemeSettings "show_hero_text") "no"}}
+                <h1 class="dev-hero-title">{{if .HeroTitle}}{{.HeroTitle}}{{else}}{{.SiteName}}{{end}}</h1>
+                {{if .HeroSubtitle}}
+                <p class="dev-hero-subtitle">{{.HeroSubtitle}}</p>
+                {{end}}
+                {{if .HeroCTA}}
+                <div class="dev-hero-actions">
+                    <a href="{{.HeroCTAURL}}" class="dev-btn dev-btn-primary">{{.HeroCTA}}</a>
+                    {{range .DemoLinks}}
+                    <a href="{{.URL}}" class="dev-btn dev-btn-secondary">{{.Title}}</a>
+                    {{end}}
+                </div>
+                {{end}}
+                {{end}}
+                {{if index .ThemeSettings "hero_image"}}
+                <div class="dev-hero-banner">
+                    <img src="{{index .ThemeSettings "hero_image"}}"
+                         alt="{{with index .ThemeSettings "hero_image_alt"}}{{.}}{{else}}{{$.SiteName}}{{end}}"
+                         title="{{with index .ThemeSettings "hero_image_alt"}}{{.}}{{else}}{{$.SiteName}}{{end}}" />
+                </div>
+                {{end}}
+            </div>
+        </div>
+    </section>
+    {{end}}
+
+    {{/* Static Content */}}
+    {{if .Page}}
+    <section class="dev-section dev-content-section">
+        <div class="dev-prose">
+            {{.Page.Body}}
+        </div>
+    </section>
+    {{end}}
+
+    {{/* Main Content with Sidebar */}}
+    <div class="dev-home-layout">
+        {{/* Posts List - Main Content */}}
+        <div class="dev-home-main">
+            {{if .RecentPages}}
+            <section class="dev-section">
+                <h2 class="dev-section-title">
+                    <span class="dev-comment">// </span>{{TTheme $.LangCode "sidebar.recent_posts"}}
+                </h2>
+                <div class="dev-posts-list">
+                    {{range .RecentPages}}
+                    {{template "post-card.html" .}}
+                    {{end}}
+                </div>
+                {{if .ShowAllPostsLink}}
+                <div class="dev-section-footer">
+                    <a href="{{.LangPrefix}}/blog" class="dev-btn dev-btn-secondary">
+                        <span class="dev-arrow">&gt;</span> ls -la {{.LangPrefix}}/blog
+                    </a>
+                </div>
+                {{end}}
+            </section>
+            {{end}}
+        </div>
+
+        {{/* Sidebar */}}
+        <aside class="dev-home-sidebar">
+            {{/* Tags Widget */}}
+            {{if .Tags}}
+            <div class="dev-widget">
+                <h3 class="dev-widget-title">
+                    <span class="dev-comment">// </span>{{TTheme $.LangCode "sidebar.tags"}}
+                </h3>
+                <div class="dev-tag-cloud">
+                    {{range .Tags}}
+                    <a href="{{.URL}}" class="dev-tag">{{.Name}}</a>
+                    {{end}}
+                </div>
+            </div>
+            {{end}}
+
+            {{/* Recent Posts Widget */}}
+            {{if .RecentPosts}}
+            <div class="dev-widget">
+                <h3 class="dev-widget-title">
+                    <span class="dev-comment">// </span>{{TTheme $.LangCode "sidebar.recent_posts"}}
+                </h3>
+                <ul class="dev-recent-posts">
+                    {{range .RecentPosts}}
+                    <li>
+                        <a href="{{.URL}}">{{.Title}}</a>
+                        {{if .Date}}<span class="dev-post-date">{{.Date}}</span>{{end}}
+                    </li>
+                    {{end}}
+                </ul>
+            </div>
+            {{end}}
+
+            {{/* Categories Widget */}}
+            {{if .Categories}}
+            <div class="dev-widget">
+                <h3 class="dev-widget-title">
+                    <span class="dev-comment">// </span>{{TTheme $.LangCode "sidebar.categories"}}
+                </h3>
+                <ul class="dev-category-list">
+                    {{range .Categories}}
+                    <li>
+                        <a href="{{.URL}}">{{.Name}}</a>
+                        {{if .PageCount}}<span class="dev-count">({{.PageCount}})</span>{{end}}
+                    </li>
+                    {{end}}
+                </ul>
+            </div>
+            {{end}}
+        </aside>
+    </div>
+</div>
+{{end}}

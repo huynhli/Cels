@@ -1,0 +1,319 @@
+name: Release
+
+# For tag pushes GitHub runs the workflow file from the tagged commit, so the
+# validation below cannot defend against a malicious tag carrying a modified
+# workflow. Primary enforcement is the "Protect release tags" repository
+# ruleset, which restricts creating v* tags to repository admins. Keep that
+# ruleset active.
+
+permissions:
+  contents: read
+
+on:
+  push:
+    tags:
+      - "v*"
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Validate release tag
+        env:
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          set -euo pipefail
+
+          if ! git merge-base --is-ancestor "${GITHUB_SHA}" "origin/${DEFAULT_BRANCH}"; then
+            echo "::error::Release tags must point to commits contained in origin/${DEFAULT_BRANCH}."
+            exit 1
+          fi
+
+          if ! version_no_v=$(scripts/release-version.sh "${GITHUB_REF_NAME}" 2>&1); then
+            echo "::error::${version_no_v}"
+            exit 1
+          fi
+
+          if ! awk -v ver="$version_no_v" '
+            index($0, "## [" ver "]") == 1 {inblock=1; next}
+            inblock && /^## \[/ {exit}
+            inblock && NF {found=1}
+            END {exit found ? 0 : 1}
+          ' CHANGELOG.md; then
+            echo "::error::CHANGELOG.md must contain a non-empty ## [${version_no_v}] section before publishing ${GITHUB_REF_NAME}."
+            exit 1
+          fi
+
+          if ! scripts/release-title.sh "$version_no_v" CHANGELOG.md; then
+            echo "::error::The ## [${version_no_v}] heading in CHANGELOG.md must end with \" - <release title>\" after its date."
+            exit 1
+          fi
+
+  build:
+    runs-on: ubuntu-latest
+    needs: validate
+    # This job runs npm and Go build code, so it cannot sign: the attest job
+    # holds id-token and attestations and runs no package manager.
+    permissions:
+      contents: read
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Set up Go
+        uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+        with:
+          go-version-file: go.mod
+
+      - name: Set up Node.js
+        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: "24"
+          cache: npm
+
+      - name: Install templ
+        run: go install github.com/a-h/templ/cmd/templ@v0.3.1118
+
+      - name: Build assets
+        run: make assets
+
+      - name: Verify generated sources are current
+        run: |
+          changes="$(git status --short --untracked-files=all -- . ':(exclude)web/static/dist')"
+          if [ -n "$changes" ]; then
+            echo "::error::make assets changed tracked or source-generated files. Run make assets and commit the result before tagging."
+            git status --short --untracked-files=all -- . ':(exclude)web/static/dist'
+            git diff --stat -- . ':(exclude)web/static/dist'
+            exit 1
+          fi
+
+      - name: Vet
+        run: go vet ./...
+
+      - name: Ensure production-copy test tools are installed
+        run: |
+          if ! command -v sqlite3 || ! command -v rsync; then
+            sudo apt-get update
+            sudo apt-get install -y sqlite3 rsync
+          fi
+
+      - name: Test
+        run: go test ./...
+        env:
+          OCMS_SESSION_SECRET: test-secret-key-32-bytes-long!!!
+          OCMS_REQUIRE_FRONTEND_TEST_DEPS: "1"
+
+      - name: Install govulncheck
+        run: go install golang.org/x/vuln/cmd/govulncheck@v1.9.0
+
+      - name: Vulnerability scan
+        run: govulncheck ./...
+
+      - name: Build release archives
+        run: |
+          set -euo pipefail
+
+          version="${GITHUB_REF_NAME}"
+          git_commit="${GITHUB_SHA::7}"
+          build_time="$(date -u '+%Y-%m-%dT%H:%M:%SZ')"
+          ldflags="-s -w -X main.appVersion=${version} -X main.appGitCommit=${git_commit} -X main.appBuildTime=${build_time}"
+
+          mkdir -p release build/release build/check
+
+          # The targets, read once: the builds and the archive-set check
+          # below both come from this list.
+          mapfile -t targets <<'TARGETS'
+          linux amd64 ocms-linux-amd64
+          linux arm64 ocms-linux-arm64
+          darwin arm64 ocms-darwin-arm64
+          TARGETS
+          want=""
+          for target in "${targets[@]}"; do
+            want="${want}${target##* }.tar.gz "
+          done
+
+          for target in "${targets[@]}"; do
+            read -r goos goarch archive <<<"${target}"
+            workdir="build/release/${archive}"
+            mkdir -p "${workdir}"
+
+            CGO_ENABLED=0 GOOS="${goos}" GOARCH="${goarch}" go build \
+              -ldflags="${ldflags}" \
+              -trimpath \
+              -o "${workdir}/ocms" \
+              ./cmd/ocms
+
+            # ocmsctl deploys a release download without a checkout:
+            # docs/deploy-ubuntu-plesk.md, "From a release download". Its
+            # version is the one Go records from the tag (ocmsctl version),
+            # which the check below requires.
+            CGO_ENABLED=0 GOOS="${goos}" GOARCH="${goarch}" go build \
+              -ldflags="-s -w" \
+              -trimpath \
+              -o "${workdir}/ocmsctl" \
+              ./cmd/ocmsctl
+
+            cp LICENSE README.md "${workdir}/"
+            tar -C "${workdir}" -czf "release/${archive}.tar.gz" ocms ocmsctl LICENSE README.md
+
+            # Each archive holds exactly these files, and each binary is the
+            # right program, built from this tag for the target's platform
+            # (TestReleaseArchivesShipOcmsctl).
+            listed="$(tar -tzf "release/${archive}.tar.gz" | LC_ALL=C sort | tr '\n' ' ')"
+            if [ "${listed}" != "LICENSE README.md ocms ocmsctl " ]; then
+              echo "::error::release/${archive}.tar.gz holds: ${listed}"
+              exit 1
+            fi
+            mkdir "build/check/${archive}"
+            tar -xzf "release/${archive}.tar.gz" -C "build/check/${archive}"
+            for bin in ocms ocmsctl; do
+              meta="$(go version -m "build/check/${archive}/${bin}")"
+              for line in "$(printf '\tpath\tgithub.com/olegiv/ocms-go/cmd/%s' "${bin}")" \
+                "$(printf '\tmod\tgithub.com/olegiv/ocms-go\t%s\t' "${version}")" \
+                "$(printf '\tbuild\tGOOS=%s' "${goos}")" \
+                "$(printf '\tbuild\tGOARCH=%s' "${goarch}")"; do
+                if ! grep -qxF -- "${line}" <<<"${meta}"; then
+                  echo "::error::${archive}: ${bin} lacks [${line//$'\t'/ }]"
+                  exit 1
+                fi
+              done
+            done
+          done
+
+          # Exactly the targets' archives, no more and no fewer.
+          found="$(cd release && ls -1 -- *.tar.gz | LC_ALL=C sort | tr '\n' ' ')"
+          want="$(printf '%s\n' ${want} | LC_ALL=C sort | tr '\n' ' ')"
+          if [ "${found}" != "${want}" ]; then
+            echo "::error::release/ holds ${found}, expected ${want}"
+            exit 1
+          fi
+
+          (cd release && sha256sum -- *.tar.gz > checksums.txt)
+
+      - name: Prepare release notes
+        run: |
+          set -euo pipefail
+
+          version_no_v="${GITHUB_REF_NAME#v}"
+          mkdir -p release
+
+          # The script joins CHANGELOG.md's wrapped lines: GitHub renders each
+          # newline of a release description as a line break.
+          scripts/release-notes.sh "$version_no_v" CHANGELOG.md > release/notes.md
+
+          if [ ! -s release/notes.md ]; then
+            echo "::error::Extracted empty release notes for ${GITHUB_REF_NAME}; CHANGELOG section must have content."
+            exit 1
+          fi
+
+          # The release title comes from the section's heading,
+          # "## [X.Y.Z] - YYYY-MM-DD - <title>", not from the bare tag name.
+          scripts/release-title.sh "$version_no_v" CHANGELOG.md > release/title.txt
+
+      - name: Upload release assets
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: release-assets
+          path: release/
+          if-no-files-found: error
+          retention-days: 1
+
+  # Provenance ties each archive, and the checksums, to this workflow run,
+  # commit and tag. Only this job can sign, and it runs no package manager or
+  # build code: it downloads what build produced, checks it against the
+  # checksums and attests it. Verify a download with gh attestation verify
+  # (docs/deploy-ubuntu-plesk.md, "From a release download").
+  attest:
+    runs-on: ubuntu-latest
+    needs: build
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+
+    steps:
+      - name: Download release assets
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: release-assets
+          path: release
+
+      - name: Check the archives against their checksums
+        run: |
+          set -euo pipefail
+          cd release
+          sha256sum --check --strict checksums.txt
+          want="ocms-darwin-arm64.tar.gz ocms-linux-amd64.tar.gz ocms-linux-arm64.tar.gz "
+          listed="$(awk '{print $2}' checksums.txt | LC_ALL=C sort | tr '\n' ' ')"
+          present="$(ls -1 -- *.tar.gz | LC_ALL=C sort | tr '\n' ' ')"
+          if [ "${listed}" != "${want}" ] || [ "${present}" != "${want}" ]; then
+            echo "::error::checksums.txt lists ${listed}and release/ holds ${present}; expected ${want}"
+            exit 1
+          fi
+
+      - name: Attest release archives
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: release/*.tar.gz
+
+      - name: Attest release checksums
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: release/checksums.txt
+
+  publish:
+    runs-on: ubuntu-latest
+    needs: attest
+    permissions:
+      contents: write
+
+    steps:
+      - name: Download release assets
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: release-assets
+          path: release
+
+      - name: Publish GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+
+          # What attest checked and signed is what goes out.
+          (cd release && sha256sum --check --strict checksums.txt)
+
+          title="$(cat release/title.txt)"
+          if [ -z "$title" ]; then
+            echo "::error::release/title.txt is empty."
+            exit 1
+          fi
+
+          # A release that exists (made by hand, or left by a run that
+          # failed while uploading) keeps its assets: attested files are
+          # never overwritten. Recovery: delete the release, keeping the tag
+          # (gh release delete <tag>), then re-run this workflow.
+          if gh release view "${GITHUB_REF_NAME}" >/dev/null 2>&1; then
+            assets="$(gh release view "${GITHUB_REF_NAME}" --json assets --jq '.assets | length')"
+            if [ "${assets}" != 0 ]; then
+              echo "::error::release ${GITHUB_REF_NAME} already has ${assets} assets: delete it (gh release delete ${GITHUB_REF_NAME}), then re-run this workflow"
+              exit 1
+            fi
+            gh release upload "${GITHUB_REF_NAME}" release/*.tar.gz release/checksums.txt
+            gh release edit "${GITHUB_REF_NAME}" --title "$title" --notes-file release/notes.md --draft=false
+          else
+            gh release create "${GITHUB_REF_NAME}" release/*.tar.gz release/checksums.txt \
+              --verify-tag \
+              --title "$title" \
+              --notes-file release/notes.md
+          fi

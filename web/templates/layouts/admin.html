@@ -1,0 +1,22 @@
+{{define "body"}}
+<div class="admin-layout" x-data="{ sidebarOpen: false }">
+    <!-- Sidebar overlay for mobile -->
+    <div class="sidebar-overlay" :class="{ 'show': sidebarOpen }" @click="sidebarOpen = false"></div>
+
+    <!-- Sidebar -->
+    {{template "sidebar" .}}
+
+    <!-- Main wrapper -->
+    <div class="admin-wrapper">
+        <!-- Header -->
+        {{template "header" .}}
+
+        <!-- Main content -->
+        <main class="admin-main">
+            {{template "alert" .}}
+            {{template "breadcrumbs" .}}
+            {{block "content" .}}{{end}}
+        </main>
+    </div>
+</div>
+{{end}}

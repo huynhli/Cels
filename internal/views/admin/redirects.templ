@@ -1,0 +1,554 @@
+// Copyright (c) 2025-2026 Oleg Ivanchenko
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+package admin
+
+import (
+	"fmt"
+	"strings"
+	"time"
+	"github.com/olegiv/ocms-go/internal/views/components/badge"
+	"github.com/olegiv/ocms-go/internal/views/components/button"
+	"github.com/olegiv/ocms-go/internal/views/components/card"
+	"github.com/olegiv/ocms-go/internal/views/components/checkbox"
+	"github.com/olegiv/ocms-go/internal/views/components/icon"
+	"github.com/olegiv/ocms-go/internal/views/components/input"
+	"github.com/olegiv/ocms-go/internal/views/components/label"
+	"github.com/olegiv/ocms-go/internal/views/components/selectbox"
+	"github.com/olegiv/ocms-go/internal/views/components/table"
+)
+
+// RedirectListItem holds data for a redirect in the list view.
+type RedirectListItem struct {
+	ID         int64
+	SourcePath string
+	TargetURL  string
+	StatusCode int64
+	IsWildcard bool
+	TargetType string
+	Enabled    bool
+}
+
+// RedirectsListData holds all data for the redirects list page.
+type RedirectsListData struct {
+	Redirects  []RedirectListItem
+	TotalCount int64
+}
+
+// RedirectInfo holds individual redirect data for the form.
+type RedirectInfo struct {
+	ID         int64
+	SourcePath string
+	TargetURL  string
+	StatusCode int64
+	IsWildcard bool
+	TargetType string
+	Enabled    bool
+	CreatedAt  time.Time
+	UpdatedAt  time.Time
+}
+
+// RedirectStatusCodeOption represents a status code option for the form select.
+type RedirectStatusCodeOption struct {
+	Code  int
+	Label string
+}
+
+// RedirectFormData holds all data for the redirect create/edit form.
+type RedirectFormData struct {
+	IsEdit      bool
+	Redirect    *RedirectInfo
+	StatusCodes []RedirectStatusCodeOption
+	TargetTypes []string
+	Errors      map[string]string
+	FormValues  map[string]string
+}
+
+// RedirectsListPage renders the redirects list page.
+templ RedirectsListPage(pc *PageContext, data RedirectsListData) {
+	@AdminLayout(pc) {
+		@PageHeader(pc.T("redirects.title"), pc.T("redirects.description")) {
+			@button.Button(button.Props{Href: "/admin/redirects/new"}) {
+				@icon.ArrowRightLeft(icon.Props{Size: 16})
+				{ pc.T("redirects.new") }
+			}
+		}
+		if len(data.Redirects) > 0 {
+			@card.Card(card.Props{ID: "redirects-table"}) {
+				<div class="overflow-x-auto">
+					@table.Table() {
+						@table.Header() {
+							@table.Row() {
+								@table.Head() { { pc.T("redirects.source_path") } }
+								@table.Head() { { pc.T("redirects.target_url") } }
+								@table.Head() { { pc.T("redirects.status_code") } }
+								@table.Head() { { pc.T("redirects.target_type") } }
+								@table.Head() { { pc.T("label.status") } }
+								@table.Head() { { pc.T("label.actions") } }
+							}
+						}
+						@table.Body() {
+							for _, redirect := range data.Redirects {
+								@RedirectRow(pc, redirect)
+							}
+						}
+					}
+				</div>
+			}
+			<div class="card-footer-info">
+				<span class="text-muted">{ pc.T("redirects.total_count", data.TotalCount) }</span>
+			</div>
+		} else {
+			@card.Card(card.Props{}) {
+				@card.Content() {
+					<div class="empty-state">
+						<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"><path d="M9 17H7A5 5 0 0 1 7 7h2"></path><path d="M15 7h2a5 5 0 0 1 0 10h-2"></path><line x1="8" x2="16" y1="12" y2="12"></line></svg>
+						<p>{ pc.T("redirects.no_redirects") }</p>
+						<span class="empty-hint">{ pc.T("redirects.no_redirects_hint") }</span>
+						<div class="empty-state-action">
+							@button.Button(button.Props{Href: "/admin/redirects/new"}) {
+								{ pc.T("redirects.create") }
+							}
+						</div>
+					</div>
+				}
+			}
+		}
+	}
+}
+
+// RedirectRow renders a single redirect table row.
+templ RedirectRow(pc *PageContext, redirect RedirectListItem) {
+	@table.Row(table.RowProps{ID: fmt.Sprintf("redirect-row-%d", redirect.ID)}) {
+		@table.Cell() {
+			<a href={ templ.SafeURL(fmt.Sprintf("/admin/redirects/%d", redirect.ID)) } class="redirect-source-link">
+				if redirect.IsWildcard {
+					<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon-inline" title={ pc.T("redirects.wildcard") }><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"></path></svg>
+				} else {
+					<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon-inline"><path d="M9 17H7A5 5 0 0 1 7 7h2"></path><path d="M15 7h2a5 5 0 0 1 0 10h-2"></path><line x1="8" x2="16" y1="12" y2="12"></line></svg>
+				}
+				<code>{ redirect.SourcePath }</code>
+			</a>
+		}
+		@table.Cell() {
+			<div class="target-url-cell">
+				if strings.HasPrefix(redirect.TargetURL, "http") {
+					<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon-inline" title="External URL"><path d="M15 3h6v6"></path><path d="M10 14 21 3"></path><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path></svg>
+				}
+				<span class="target-url-text" title={ redirect.TargetURL }>{ truncateStr(redirect.TargetURL, 50) }</span>
+			</div>
+		}
+		@table.Cell() {
+			if statusCodeBadgeClass(redirect.StatusCode) != "" {
+				@badge.Badge(badge.Props{Class: statusCodeBadgeClass(redirect.StatusCode)}) {
+					{ fmt.Sprintf("%d", redirect.StatusCode) }
+				}
+			} else {
+				@badge.Badge(badge.Props{Variant: badge.VariantOutline}) {
+					{ fmt.Sprintf("%d", redirect.StatusCode) }
+				}
+			}
+		}
+		@table.Cell() {
+			if redirect.TargetType == "_blank" {
+				@badge.Badge(badge.Props{Variant: badge.VariantOutline, Attributes: templ.Attributes{"title": "Opens in new window"}}) {
+					_blank
+				}
+			} else {
+				@badge.Badge(badge.Props{Class: "badge-muted"}) {
+					{ redirect.TargetType }
+				}
+			}
+		}
+		@table.Cell() {
+			<button
+				type="button"
+				class={ toggleButtonClass(redirect.Enabled) }
+				hx-post={ fmt.Sprintf("/admin/redirects/%d/toggle", redirect.ID) }
+				hx-target={ fmt.Sprintf("#redirect-row-%d", redirect.ID) }
+				hx-swap="outerHTML"
+				title={ toggleTitle(pc, redirect.Enabled) }
+			>
+				if redirect.Enabled {
+					<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"></path></svg>
+					{ pc.T("label.enabled") }
+				} else {
+					<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg>
+					{ pc.T("label.disabled") }
+				}
+			</button>
+		}
+		@table.Cell() {
+			<div class="action-buttons">
+				@EditButton(fmt.Sprintf("/admin/redirects/%d", redirect.ID), pc.T("btn.edit"))
+				@deleteRedirectModal(pc, redirect)
+			</div>
+		}
+	}
+}
+
+templ deleteRedirectModal(pc *PageContext, redirect RedirectListItem) {
+	<div x-data="{ showConfirm: false }" class="delete-action">
+		@button.Button(button.Props{Variant: button.VariantDestructive, Size: button.SizeSm, Attributes: templ.Attributes{"title": pc.T("btn.delete"), "@click": "showConfirm = true"}}) {
+			@icon.Trash2(icon.Props{Size: 14})
+		}
+		<div
+			class="modal-overlay"
+			x-show="showConfirm"
+			x-cloak
+			@click.self="showConfirm = false"
+			x-transition:enter="modal-enter"
+			x-transition:leave="modal-leave"
+		>
+			<div class="modal" @click.stop>
+				<div class="modal-header">
+					<h3 class="modal-title">{ pc.T("redirects.delete_redirect") }</h3>
+					<button type="button" class="modal-close" @click="showConfirm = false" aria-label={ pc.T("btn.close") }>&times;</button>
+				</div>
+				<div class="modal-body">
+					<p>
+						{ pc.T("redirects.confirm_delete") }
+						<strong><code>{ redirect.SourcePath }</code></strong>?
+					</p>
+					<p class="text-muted">{ pc.T("label.action_cannot_undone") }</p>
+				</div>
+				<div class="modal-footer">
+					@button.Button(button.Props{Variant: button.VariantOutline, Attributes: templ.Attributes{"@click": "showConfirm = false"}}) {
+						{ pc.T("btn.cancel") }
+					}
+					@button.Button(button.Props{Variant: button.VariantDestructive, Attributes: templ.Attributes{"hx-delete": fmt.Sprintf("/admin/redirects/%d", redirect.ID), "hx-target": fmt.Sprintf("#redirect-row-%d", redirect.ID), "hx-swap": "outerHTML", "@click": "showConfirm = false"}}) {
+						{ pc.T("redirects.delete_redirect") }
+					}
+				</div>
+			</div>
+		</div>
+	</div>
+}
+
+// RedirectFormPage renders the redirect create/edit form.
+templ RedirectFormPage(pc *PageContext, data RedirectFormData) {
+	@AdminLayout(pc) {
+		if data.IsEdit {
+			@PageHeader(pc.T("redirects.edit"), pc.T("redirects.edit_description")) {
+				@button.Button(button.Props{Variant: button.VariantOutline, Href: "/admin/redirects"}) {
+					@icon.ArrowLeft(icon.Props{Size: 16})
+					{ pc.T("redirects.back_to_list") }
+				}
+			}
+		} else {
+			@PageHeader(pc.T("redirects.new"), pc.T("redirects.new_description")) {
+				@button.Button(button.Props{Variant: button.VariantOutline, Href: "/admin/redirects"}) {
+					@icon.ArrowLeft(icon.Props{Size: 16})
+					{ pc.T("redirects.back_to_list") }
+				}
+			}
+		}
+		@card.Card(card.Props{}) {
+			@card.Content() {
+				<form method="POST" action={ redirectFormAction(data) } class="form">
+					if data.IsEdit {
+						<input type="hidden" name="_method" value="PUT"/>
+					}
+					<div class="form-row">
+						<div class="form-group form-group-lg">
+							@label.Label(label.Props{For: "source_path", Class: "block mb-1"}) {
+								{ pc.T("redirects.source_path") } <span class="required">*</span>
+							}
+							@input.Input(input.Props{
+								ID: "source_path",
+								Name: "source_path",
+								Value: redirectFormValue(data, "source_path"),
+								Placeholder: "/old-page",
+								HasError: data.Errors["source_path"] != "",
+								Attributes: templ.Attributes{
+									"required": true,
+									"autofocus": true,
+									"maxlength": "2048",
+								},
+							})
+							if data.Errors["source_path"] != "" {
+								<span class="form-error">{ data.Errors["source_path"] }</span>
+							} else {
+								<span class="form-hint">{ pc.T("redirects.source_path_hint") }</span>
+							}
+						</div>
+					</div>
+					<div class="form-row">
+						<div class="form-group form-group-lg">
+							@label.Label(label.Props{For: "target_url", Class: "block mb-1"}) {
+								{ pc.T("redirects.target_url") } <span class="required">*</span>
+							}
+							@input.Input(input.Props{
+								ID: "target_url",
+								Name: "target_url",
+								Value: redirectFormValue(data, "target_url"),
+								Placeholder: "/new-page or https://example.com/page",
+								HasError: data.Errors["target_url"] != "",
+								Attributes: templ.Attributes{
+									"required": true,
+									"maxlength": "2048",
+								},
+							})
+							if data.Errors["target_url"] != "" {
+								<span class="form-error">{ data.Errors["target_url"] }</span>
+							} else {
+								<span class="form-hint">{ pc.T("redirects.target_url_hint") }</span>
+							}
+						</div>
+					</div>
+					<div class="form-row form-row-2">
+						<div class="form-group">
+							@label.Label(label.Props{For: "status_code", Class: "block mb-1"}) {
+								{ pc.T("redirects.status_code") } <span class="required">*</span>
+							}
+							@selectbox.SelectBox(selectbox.Props{Class: "select-no-clear"}) {
+								@selectbox.Trigger(selectbox.TriggerProps{
+									Name:     "status_code",
+									HasError: data.Errors["status_code"] != "",
+									Attributes: templ.Attributes{"required": "true"},
+								}) {
+									@selectbox.Value(selectbox.ValueProps{
+										Placeholder: "Select status code",
+									})
+								}
+								@selectbox.Content(selectbox.ContentProps{NoSearch: true}) {
+									for _, sc := range data.StatusCodes {
+										@selectbox.Item(selectbox.ItemProps{
+											Value:    fmt.Sprintf("%d", sc.Code),
+											Selected: fmt.Sprintf("%d", sc.Code) == redirectCurrentStatusCode(data),
+										}) {
+											{ sc.Label }
+										}
+									}
+								}
+							}
+							if data.Errors["status_code"] != "" {
+								<span class="form-error">{ data.Errors["status_code"] }</span>
+							} else {
+								<span class="form-hint">{ pc.T("redirects.status_code_hint") }</span>
+							}
+						</div>
+						<div class="form-group">
+							@label.Label(label.Props{For: "target_type", Class: "block mb-1"}) {
+								{ pc.T("redirects.target_type") }
+							}
+							@selectbox.SelectBox(selectbox.Props{Class: "select-no-clear"}) {
+								@selectbox.Trigger(selectbox.TriggerProps{
+									Name:     "target_type",
+									HasError: data.Errors["target_type"] != "",
+								}) {
+									@selectbox.Value(selectbox.ValueProps{
+										Placeholder: "Select target type",
+									})
+								}
+								@selectbox.Content(selectbox.ContentProps{NoSearch: true}) {
+									for _, tt := range data.TargetTypes {
+										@selectbox.Item(selectbox.ItemProps{
+											Value:    tt,
+											Selected: tt == redirectCurrentTargetType(data),
+										}) {
+											{ tt }
+										}
+									}
+								}
+							}
+							if data.Errors["target_type"] != "" {
+								<span class="form-error">{ data.Errors["target_type"] }</span>
+							} else {
+								<span class="form-hint">{ pc.T("redirects.target_type_hint") }</span>
+							}
+						</div>
+					</div>
+					<div class="form-group">
+						<div class="flex items-start gap-3">
+							@checkbox.Checkbox(checkbox.Props{
+								ID:      "is_wildcard",
+								Name:    "is_wildcard",
+								Value:   "true",
+								Checked: redirectFormChecked(data, "is_wildcard"),
+							})
+							<div class="grid gap-0.5">
+								@label.Label(label.Props{For: "is_wildcard"}) {
+									<strong>{ pc.T("redirects.is_wildcard") }</strong>
+								}
+								<p class="text-sm text-muted-foreground">{ pc.T("redirects.is_wildcard_hint") }</p>
+							</div>
+						</div>
+					</div>
+					<div class="form-group">
+						<div class="flex items-start gap-3">
+							@checkbox.Checkbox(checkbox.Props{
+								ID:      "enabled",
+								Name:    "enabled",
+								Value:   "true",
+								Checked: redirectFormChecked(data, "enabled"),
+							})
+							<div class="grid gap-0.5">
+								@label.Label(label.Props{For: "enabled"}) {
+									<strong>{ pc.T("redirects.enabled") }</strong>
+								}
+								<p class="text-sm text-muted-foreground">{ pc.T("redirects.enabled_hint") }</p>
+							</div>
+						</div>
+					</div>
+					if data.IsEdit && data.Redirect != nil {
+						<div class="form-group">
+							@label.Label(label.Props{Class: "block mb-1"}) {
+								{ pc.T("label.info") }
+							}
+							<div class="info-box">
+								<div class="info-row">
+									<span class="info-label">{ pc.T("label.created") }:</span>
+									<span>{ data.Redirect.CreatedAt.Format("Jan 02, 2006 15:04") }</span>
+								</div>
+								<div class="info-row">
+									<span class="info-label">{ pc.T("label.updated") }:</span>
+									<span>{ data.Redirect.UpdatedAt.Format("Jan 02, 2006 15:04") }</span>
+								</div>
+							</div>
+						</div>
+					}
+					<div class="form-actions">
+						@button.Button(button.Props{Type: button.TypeSubmit}) {
+							@icon.Save(icon.Props{Size: 16})
+							if data.IsEdit {
+								{ pc.T("redirects.update") }
+							} else {
+								{ pc.T("redirects.create") }
+							}
+						}
+						@button.Button(button.Props{Variant: button.VariantOutline, Href: "/admin/redirects"}) {
+							{ pc.T("btn.cancel") }
+						}
+					</div>
+				</form>
+			}
+		}
+		<!-- Help Section -->
+		@card.Card(card.Props{Class: "mt-4"}) {
+			@card.Header(card.HeaderProps{Class: "border-b pb-4"}) {
+				@card.Title() {
+					{ pc.T("redirects.help_title") }
+				}
+			}
+			@card.Content() {
+				<div class="help-section">
+					<h4>{ pc.T("redirects.help_wildcards_title") }</h4>
+					<p>{ pc.T("redirects.help_wildcards_desc") }</p>
+					<ul class="help-list">
+						<li><code>/old-blog/*</code> { pc.T("redirects.help_wildcard_example1") }</li>
+						<li><code>/products/*/details</code> { pc.T("redirects.help_wildcard_example2") }</li>
+					</ul>
+				</div>
+				<div class="help-section">
+					<h4>{ pc.T("redirects.help_status_codes_title") }</h4>
+					<ul class="help-list">
+						<li><strong>301</strong> - { pc.T("redirects.help_301") }</li>
+						<li><strong>302</strong> - { pc.T("redirects.help_302") }</li>
+						<li><strong>307</strong> - { pc.T("redirects.help_307") }</li>
+						<li><strong>308</strong> - { pc.T("redirects.help_308") }</li>
+					</ul>
+				</div>
+				<div class="help-section">
+					<h4>{ pc.T("redirects.help_target_types_title") }</h4>
+					<ul class="help-list">
+						<li><strong>_self</strong> - { pc.T("redirects.help_target_self") }</li>
+						<li><strong>_blank</strong> - { pc.T("redirects.help_target_blank") }</li>
+					</ul>
+				</div>
+			}
+		}
+	}
+}
+
+// Helper functions
+
+func redirectFormAction(data RedirectFormData) templ.SafeURL {
+	if data.IsEdit && data.Redirect != nil {
+		return templ.SafeURL(fmt.Sprintf("/admin/redirects/%d", data.Redirect.ID))
+	}
+	return "/admin/redirects"
+}
+
+func redirectFormValue(data RedirectFormData, field string) string {
+	if v, ok := data.FormValues[field]; ok && v != "" {
+		return v
+	}
+	if data.Redirect != nil {
+		switch field {
+		case "source_path":
+			return data.Redirect.SourcePath
+		case "target_url":
+			return data.Redirect.TargetURL
+		}
+	}
+	return ""
+}
+
+func redirectFormChecked(data RedirectFormData, field string) bool {
+	switch field {
+	case "is_wildcard":
+		if v, ok := data.FormValues[field]; ok {
+			return v == "true"
+		}
+		if data.Redirect != nil {
+			return data.Redirect.IsWildcard
+		}
+		return false
+	case "enabled":
+		if v, ok := data.FormValues[field]; ok {
+			return v == "true"
+		}
+		if data.Redirect != nil {
+			return data.Redirect.Enabled
+		}
+		// Default to checked for new redirects
+		return true
+	}
+	return false
+}
+
+func redirectCurrentStatusCode(data RedirectFormData) string {
+	if v, ok := data.FormValues["status_code"]; ok && v != "" {
+		return v
+	}
+	if data.Redirect != nil {
+		return fmt.Sprintf("%d", data.Redirect.StatusCode)
+	}
+	return "301"
+}
+
+func redirectCurrentTargetType(data RedirectFormData) string {
+	if v, ok := data.FormValues["target_type"]; ok && v != "" {
+		return v
+	}
+	if data.Redirect != nil {
+		return data.Redirect.TargetType
+	}
+	return "_self"
+}
+
+func statusCodeBadgeClass(code int64) string {
+	switch code {
+	case 301:
+		return "badge-success"
+	case 302:
+		return "badge-warning"
+	default:
+		return ""
+	}
+}
+
+func toggleButtonClass(enabled bool) string {
+	if enabled {
+		return "status-toggle status-enabled"
+	}
+	return "status-toggle status-disabled"
+}
+
+func toggleTitle(pc *PageContext, enabled bool) string {
+	if enabled {
+		return pc.T("btn.disable")
+	}
+	return pc.T("btn.enable")
+}

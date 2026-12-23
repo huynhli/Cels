@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Writing and projects by [Your Name], a [your role] from Toronto.">
+    <meta name="theme-color" content="#f0e2a3">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="[Your Name]'s Website">
+    <meta property="og:description" content="Writing and projects by [Your Name], a [your role] from Toronto.">
+    <title>[Your Name]'s Website</title>
+    <link rel="canonical" href="/">
+    <link rel="stylesheet" href="/assets/site.css">
+    <script src="/assets/site.js" defer></script>
+  </head>
+  <body class="site">
+    <main class="site-main site-main--home">
+      <section class="hero shell" aria-labelledby="hero-title">
+        <h1 id="hero-title" class="hero__title">Hi! I'm [Your Name], a [your role] from Toronto.</h1>
+        <nav class="social-links" aria-label="Social profiles">
+          <a href="https://www.linkedin.com/" target="_blank" rel="noopener noreferrer">LinkedIn <span aria-hidden="true">↗</span></a>
+          <a href="https://www.utoronto.ca/" target="_blank" rel="noopener noreferrer">U of T <span aria-hidden="true">↗</span></a>
+          <a href="https://www.instagram.com/" target="_blank" rel="noopener noreferrer">Instagram <span aria-hidden="true">↗</span></a>
+        </nav>
+      </section>
+
+      <section class="content-section shell" aria-labelledby="pinned-heading">
+        <div class="section-heading"><h2 id="pinned-heading">Pinned articles</h2></div>
+        <div id="pinned-posts" class="post-grid post-grid--pinned" aria-live="polite"></div>
+        <p id="pinned-empty" class="empty-note" hidden>Pinned articles will appear here.</p>
+      </section>
+
+      <section id="all-articles" class="content-section shell" aria-labelledby="all-heading">
+        <div class="section-heading section-heading--archive">
+          <h2 id="all-heading">All articles</h2>
+          <p id="archive-count" class="archive-count"></p>
+        </div>
+        <div id="all-posts" class="post-grid" aria-live="polite"></div>
+        <nav id="pagination" class="pagination" aria-label="Article pages" hidden></nav>
+        <p id="posts-empty" class="empty-note" hidden>New writing will show up here.</p>
+        <p id="posts-error" class="empty-note" role="status" hidden>Articles couldn't be loaded. Please refresh to try again.</p>
+      </section>
+    </main>
+
+    <footer class="home-footer shell">
+      <div class="home-footer__inner"><p>© <span id="year"></span> [Your Name]</p><a href="/admin/">Admin</a></div>
+    </footer>
+  </body>
+</html>

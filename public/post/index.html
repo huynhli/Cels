@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="An article by [Your Name].">
+    <meta name="theme-color" content="#f0e2a3">
+    <meta property="og:type" content="article">
+    <meta property="og:title" content="[Your Name]'s Website">
+    <meta property="og:description" content="An article by [Your Name].">
+    <title>[Your Name]'s Website</title>
+    <link rel="canonical" href="/post/">
+    <link rel="stylesheet" href="/assets/site.css">
+    <script src="/assets/post.js" defer></script>
+  </head>
+  <body class="site">
+    <main class="site-main">
+      <article id="article" class="article-page" aria-live="polite">
+        <p><a href="/#all-articles">← All articles</a></p>
+        <p id="article-error" class="empty-note" hidden>This article couldn't be found.</p>
+        <header class="st-article__header">
+          <p id="article-date" class="post-card__date"></p>
+          <h1 id="article-title" class="st-article__title"></h1>
+          <p id="article-subtitle" class="st-article__excerpt"></p>
+        </header>
+        <figure id="article-image" class="st-article__hero" hidden></figure>
+        <div id="article-body" class="st-article__content article-body"></div>
+      </article>
+    </main>
+  </body>
+</html>

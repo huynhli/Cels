@@ -1,0 +1,15 @@
+{{define "pagination.html"}}
+{{if gt .Pagination.TotalPages 1}}
+<nav class="pagination" aria-label="Article pages">
+    {{if .Pagination.HasPrev}}<a class="pagination__step" href="{{.Pagination.PrevURL}}" rel="prev"><span aria-hidden="true">←</span> Newer</a>{{else}}<span class="pagination__step pagination__step--disabled"><span aria-hidden="true">←</span> Newer</span>{{end}}
+    <ol class="pagination__pages">
+        {{range .Pagination.Pages}}
+            {{if .IsCurrent}}<li><span aria-current="page">{{.Number}}</span></li>
+            {{else if .IsEllipsis}}<li><span aria-hidden="true">…</span></li>
+            {{else}}<li><a href="{{.URL}}" aria-label="Page {{.Number}}">{{.Number}}</a></li>{{end}}
+        {{end}}
+    </ol>
+    {{if .Pagination.HasNext}}<a class="pagination__step" href="{{.Pagination.NextURL}}" rel="next">Older <span aria-hidden="true">→</span></a>{{else}}<span class="pagination__step pagination__step--disabled">Older <span aria-hidden="true">→</span></span>{{end}}
+</nav>
+{{end}}
+{{end}}

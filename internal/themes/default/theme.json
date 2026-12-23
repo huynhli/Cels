@@ -1,0 +1,61 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "name": "Default",
+    "version": "1.0.1",
+    "author": "oCMS",
+    "description": "Clean, minimal default theme for oCMS",
+    "screenshot": "screenshot.svg",
+    "engine": "templ",
+    "templates": {
+        "home": "pages/home.html",
+        "page": "pages/page.html",
+        "list": "pages/list.html",
+        "404": "pages/404.html",
+        "category": "pages/category.html",
+        "tag": "pages/tag.html",
+        "search": "pages/search.html"
+    },
+    "settings": [
+        {
+            "key": "favicon",
+            "label": "Favicon",
+            "type": "image",
+            "default": ""
+        },
+        {
+            "key": "primary_color",
+            "label": "Primary Color",
+            "type": "color",
+            "default": "#3b82f6"
+        },
+        {
+            "key": "show_sidebar",
+            "label": "Show Sidebar",
+            "type": "select",
+            "default": "yes",
+            "options": ["yes", "no"]
+        }
+    ],
+    "widget_areas": [
+        {
+            "id": "sidebar",
+            "name": "Sidebar",
+            "description": "Widgets displayed in the sidebar"
+        },
+        {
+            "id": "footer-1",
+            "name": "Footer Column 1",
+            "description": "First footer widget area"
+        },
+        {
+            "id": "footer-2",
+            "name": "Footer Column 2",
+            "description": "Second footer widget area"
+        },
+        {
+            "id": "footer-3",
+            "name": "Footer Column 3",
+            "description": "Third footer widget area"
+        }
+    ]
+}

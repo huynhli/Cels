@@ -1,0 +1,48 @@
+<article class="dev-post-item">
+    {{if .FeaturedImage}}
+    <div class="dev-post-image">
+        <a href="{{.URL}}">
+            <img src="{{if .FeaturedImageMedium}}{{.FeaturedImageMedium}}{{else if .FeaturedImageSmall}}{{.FeaturedImageSmall}}{{else}}{{.FeaturedImage}}{{end}}"
+                 srcset="{{.FeaturedImage}} 150w{{if .FeaturedImageSmall}}, {{.FeaturedImageSmall}} 400w{{end}}{{if .FeaturedImageMedium}}, {{.FeaturedImageMedium}} 800w{{end}}"
+                 sizes="(max-width: 768px) 100vw, 800px"
+                 alt="{{mediaAlt .FeaturedImageID $.LangCode .FeaturedImageAlt}}"
+                 loading="lazy">
+        </a>
+    </div>
+    {{end}}
+    <div class="dev-post-content">
+        {{if .Categories}}
+        <span class="dev-post-category">
+            {{range .Categories}}<a href="{{.URL}}">{{.Name}}</a> {{end}}
+        </span>
+        {{end}}
+        <h3 class="dev-post-title">
+            <a href="{{.URL}}">{{.Title}}</a>
+        </h3>
+        {{if .Highlight}}
+        <p class="dev-post-excerpt">{{safeHTML .Highlight}}</p>
+        {{else if .Excerpt}}
+        <p class="dev-post-excerpt">{{.Excerpt}}</p>
+        {{end}}
+        <div class="dev-post-meta">
+            {{if .PublishedAt}}
+            <time datetime="{{.PublishedAt}}" class="dev-meta-item">
+                {{formatDateLocale .PublishedAt $.LangCode}}
+            </time>
+            {{end}}
+            {{if .Author}}
+            <span class="dev-meta-item">@{{.Author.Name}}</span>
+            {{end}}
+            {{if .ReadingTime}}
+            <span class="dev-meta-item">~{{.ReadingTime}} min</span>
+            {{end}}
+        </div>
+        {{if .Tags}}
+        <div class="dev-post-tags">
+            {{range .Tags}}
+            <a href="{{.URL}}" class="dev-tag">#{{.Name}}</a>
+            {{end}}
+        </div>
+        {{end}}
+    </div>
+</article>

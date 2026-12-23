@@ -1,0 +1,17 @@
+name = "toronto-portfolio-api"
+main = "src/index.js"
+compatibility_date = "2026-12-23"
+workers_dev = false
+
+[limits]
+cpu_ms = 10
+
+[[d1_databases]]
+binding = "DB"
+database_name = "toronto-portfolio"
+database_id = "REPLACE_WITH_D1_DATABASE_ID"
+migrations_dir = "migrations"
+
+[[r2_buckets]]
+binding = "MEDIA"
+bucket_name = "toronto-portfolio-media"

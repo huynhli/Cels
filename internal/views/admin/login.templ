@@ -1,0 +1,237 @@
+// Copyright (c) 2025-2026 Oleg Ivanchenko
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+package admin
+
+import (
+	"github.com/olegiv/ocms-go/internal/i18n"
+	"github.com/olegiv/ocms-go/internal/views/components/button"
+	"github.com/olegiv/ocms-go/internal/views/components/input"
+	"github.com/olegiv/ocms-go/internal/views/components/label"
+	"github.com/olegiv/ocms-go/internal/views/utils"
+)
+
+// LoginData holds data for the login page.
+type LoginData struct {
+	Title           string
+	AdminLang       string
+	Flash           string
+	FlashType       string
+	LangOptions     []LangOption
+	HcaptchaEnabled bool
+	HcaptchaWidget  string
+	DemoEmail       string
+}
+
+// T translates a key using the admin language.
+func (d LoginData) T(key string, args ...any) string {
+	return i18n.T(d.AdminLang, key, args...)
+}
+
+// LoginPage renders the login page.
+templ LoginPage(d LoginData) {
+	@authShell(d.Title, d.AdminLang) {
+			if len(d.LangOptions) > 1 {
+				<form action="/language" method="POST" class="auth-lang-form">
+					@csrfField()
+					<label class="auth-lang-selector" title={ d.T("admin.change_language") }>
+						@iconGlobe()
+						<select
+							name="lang"
+							data-auto-submit="true"
+							class="auth-lang-select"
+							aria-label={ d.T("admin.change_language") }
+						>
+							for _, lang := range d.LangOptions {
+								<option
+									value={ lang.Code }
+									if lang.Code == d.AdminLang {
+										selected
+									}
+								>
+									{ lang.Name }
+								</option>
+							}
+						</select>
+					</label>
+				</form>
+			}
+			@authCard(d.T("auth.login_title"), d.Flash, d.FlashType) {
+				<form method="POST" action="/login" class="auth-form">
+					@csrfField()
+					if d.DemoEmail != "" {
+						@demoLoginFill(d)
+					}
+					<div class="form-group">
+						@label.Label(label.Props{For: "email", Class: "block mb-1"}) {
+							{ d.T("label.email") }
+						}
+						@input.Input(input.Props{
+							Type:        input.TypeEmail,
+							ID:          "email",
+							Name:        "email",
+							Placeholder: "admin@example.com",
+							Attributes: templ.Attributes{
+								"required":         true,
+								"autofocus":        d.DemoEmail == "",
+								"data-msg-required": d.T("validation.required"),
+								"data-msg-email":   d.T("validation.email_invalid"),
+							},
+						})
+					</div>
+					<div class="form-group">
+						@label.Label(label.Props{For: "password", Class: "block mb-1"}) {
+							{ d.T("label.password") }
+						}
+						@input.Input(input.Props{
+							Type:        input.TypePassword,
+							ID:          "password",
+							Name:        "password",
+							Placeholder: d.T("auth.password_placeholder"),
+							NoTogglePassword: true,
+							Attributes: templ.Attributes{
+								"required":         true,
+								"data-msg-required": d.T("validation.required"),
+							},
+						})
+					</div>
+					if d.HcaptchaEnabled {
+						<div class="form-group captcha-group">
+							@templ.Raw(d.HcaptchaWidget)
+						</div>
+					}
+					@button.Button(button.Props{Type: button.TypeSubmit, FullWidth: true}) {
+						{ d.T("auth.login") }
+					}
+				</form>
+			}
+		@loginValidationScript()
+	}
+}
+
+// demoLoginFill fetches the current password on demand, even if this tab
+// was opened before a restart. The login form still submits normally.
+templ demoLoginFill(d LoginData) {
+	@button.Button(button.Props{
+		ID: "demo-fill",
+		Type: button.TypeButton,
+		Variant: button.VariantOutline,
+		FullWidth: true,
+		Attributes: templ.Attributes{"data-email": d.DemoEmail, "autofocus": true},
+	}) {
+		{ d.T("auth.fill_demo_account") }
+	}
+	<p id="demo-fill-error" role="alert" hidden>{ d.T("auth.demo_account_unavailable") }</p>
+	<script nonce={ templ.GetNonce(ctx) }>
+	document.getElementById('demo-fill').addEventListener('click', async function () {
+		const form = this.form;
+		const error = document.getElementById('demo-fill-error');
+		this.disabled = true;
+		error.hidden = true;
+		try {
+			const response = await fetch('/api/informer/demo-credentials', {cache: 'no-store'});
+			if (!response.ok) throw new Error();
+			const {password} = await response.json();
+			if (typeof password !== 'string' || !password) throw new Error();
+			for (const [name, value] of [['email', this.dataset.email], ['password', password]]) {
+				const input = form.elements.namedItem(name);
+				input.value = value;
+				input.dispatchEvent(new Event('input', {bubbles: true}));
+			}
+			form.querySelector('button[type="submit"]').focus();
+		} catch {
+			error.hidden = false;
+		} finally {
+			this.disabled = false;
+		}
+	});
+	</script>
+}
+
+// authShell is the document around the standalone sign-in pages: login, the
+// two-factor code, authenticator setup and recovery codes.
+templ authShell(title, lang string) {
+	<!DOCTYPE html>
+	<html lang={ lang }>
+	<head>
+		<meta charset="UTF-8"/>
+		<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+		<meta name="generator" content="oCMS - https://ocms.tech"/>
+		<title>{ title } - oCMS</title>
+		<link rel="icon" type="image/x-icon" href="/favicon.ico"/>
+		<link rel="stylesheet" href={ utils.ScriptURL("/static/dist/main.css") }/>
+		<link rel="stylesheet" href={ utils.ScriptURL("/static/dist/admin-tw.css") }/>
+	</head>
+	<body>
+		<div class="auth-container">
+			{ children... }
+		</div>
+	</body>
+	</html>
+}
+
+// authCard is the branded card of a sign-in page with its flash message.
+templ authCard(subtitle, flash, flashType string) {
+	<div class="auth-card">
+		<div class="auth-header">
+			<h1 class="auth-title">oCMS</h1>
+			<p class="auth-subtitle">{ subtitle }</p>
+		</div>
+		if flash != "" {
+			@loginAlert(flash, flashType)
+		}
+		{ children... }
+	</div>
+}
+
+// loginAlert renders a flash message on the login page.
+templ loginAlert(message string, alertType string) {
+	<div class={ "alert alert-" + alertType }>
+		{ message }
+	</div>
+}
+
+// loginValidationScript adds client-side form validation and hCaptcha height fix.
+templ loginValidationScript() {
+	<script nonce={ templ.GetNonce(ctx) }>
+	document.addEventListener('DOMContentLoaded', function() {
+		const inputs = document.querySelectorAll('input[required]');
+		inputs.forEach(function(input) {
+			input.addEventListener('invalid', function(e) {
+				e.preventDefault();
+				if (input.validity.valueMissing) {
+					input.setCustomValidity(input.dataset.msgRequired || '');
+				} else if (input.validity.typeMismatch && input.type === 'email') {
+					input.setCustomValidity(input.dataset.msgEmail || '');
+				}
+				input.reportValidity();
+			});
+			input.addEventListener('input', function() {
+				input.setCustomValidity('');
+			});
+		});
+
+		// Fix hCaptcha iframe height to show test mode warning text properly
+		function fixHCaptchaHeight() {
+			const iframe = document.querySelector('.h-captcha iframe');
+			if (iframe && iframe.offsetHeight < 115) {
+				iframe.style.setProperty('height', '115px', 'important');
+				iframe.style.setProperty('min-height', '115px', 'important');
+			}
+		}
+		let hcaptchaAttempts = 0;
+		const hcaptchaInterval = setInterval(function() {
+			fixHCaptchaHeight();
+			if (++hcaptchaAttempts > 50) clearInterval(hcaptchaInterval);
+		}, 100);
+
+		document.querySelectorAll('[data-auto-submit="true"]').forEach(function(el) {
+			el.addEventListener('change', function() {
+				if (el.form) {
+					el.form.submit();
+				}
+			});
+		});
+	});
+	</script>
+}

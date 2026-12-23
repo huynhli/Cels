@@ -1,0 +1,94 @@
+# golangci-lint configuration
+# https://golangci-lint.run/usage/configuration/
+
+version: "2"
+run:
+  tests: true
+linters:
+  default: none
+  enable:
+    - dupl
+    - errcheck
+    - errorlint
+    - gocritic
+    - gocyclo
+    - govet
+    - ineffassign
+    - misspell
+    - revive
+    - staticcheck
+    - unconvert
+    - unparam
+    - unused
+    - usetesting
+  settings:
+    dupl:
+      threshold: 200
+    errcheck:
+      check-type-assertions: false
+      check-blank: false
+    gocritic:
+      enabled-checks:
+        - boolExprSimplify
+        - emptyStringTest
+        - evalOrder
+        - nilValReturn
+        - regexpPattern
+        - truncateCmp
+        - unnecessaryBlock
+        - weakCond
+    gocyclo:
+      min-complexity: 55
+    revive:
+      rules:
+        - name: import-shadowing
+          severity: warning
+          disabled: false
+        - name: exported
+          severity: warning
+          disabled: false
+          arguments:
+            - "checkPrivateReceivers"
+            - "sayRepetitiveInsteadOfStutters"
+    unconvert:
+      fast-math: false
+      safe: false
+    unparam:
+      check-exported: false
+  exclusions:
+    generated: lax
+    presets:
+      - comments
+      - common-false-positives
+      - legacy
+      - std-error-handling
+    rules:
+      - linters:
+          - gocyclo
+        path: _test\.go
+      - linters:
+          - staticcheck
+        text: 'SA9003:'
+      # huma names OpenAPI schemas after Go types, so the v2 API types keep
+      # their package prefix (MediaListMeta, TaxonomyTag): the short names
+      # would collide across packages and renaming changes the published spec.
+      - linters:
+          - revive
+        path: internal/api/v2/
+        text: 'exported: type name will be used as'
+    paths:
+      - .*\.sql\.go$
+      - vendor
+      - third_party$
+      - builtin$
+      - examples$
+issues:
+  max-issues-per-linter: 0
+  max-same-issues: 0
+formatters:
+  exclusions:
+    generated: lax
+    paths:
+      - third_party$
+      - builtin$
+      - examples$

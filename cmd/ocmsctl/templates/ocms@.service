@@ -1,0 +1,72 @@
+# Copyright (c) 2025-2026 Oleg Ivanchenko
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
+# oCMS Multi-Instance Systemd Template Service
+#
+# Installation:
+#   make server-setup HOST=root@server.example.com
+#
+# Per-instance overrides are created by ocmsctl site add at:
+#   /etc/systemd/system/ocms@<site_id>.service.d/instance.conf
+#
+# Usage:
+#   sudo systemctl start ocms@example_com
+#   sudo systemctl enable ocms@example_com
+#   sudo journalctl -u ocms@example_com -f
+
+[Unit]
+Description=oCMS Instance (%i)
+Documentation=https://ocms.tech
+After=network.target
+Wants=network-online.target
+StartLimitBurst=5
+
+[Service]
+Type=simple
+
+# Per-instance User, Group, WorkingDirectory and ReadWritePaths are set
+# via drop-in overrides created by ocmsctl site add at:
+#   /etc/systemd/system/ocms@%i.service.d/instance.conf
+# No EnvironmentFile: systemd would read it as root. oCMS reads the
+# site's .env from its working directory, as the site user.
+
+# Application binary (shared across all instances)
+ExecStart=/opt/ocms/bin/ocms
+
+# Restart policy
+Restart=always
+RestartSec=5
+#StartLimitIntervalSec=60
+
+# Security hardening
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=false
+PrivateTmp=true
+PrivateDevices=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+RestrictNamespaces=true
+
+# Resource limits (adjust per site as needed via drop-in overrides)
+# LimitNOFILE=65535
+# MemoryMax=512M
+# CPUQuota=100%
+
+# Graceful shutdown: the app drains requests for up to 30 seconds, waits up
+# to 5 more for handlers still running, records the stop (up to 5), and
+# gives its shutdown steps up to 10 and its Event Log writer up to 3
+# (TestStopGracePeriodsCoverTheDrain).
+TimeoutStopSec=60
+KillMode=mixed
+KillSignal=SIGTERM
+
+# Logging
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=ocms-%i
+
+[Install]
+WantedBy=multi-user.target
