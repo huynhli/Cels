@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex, nofollow">
+    <title>Import document | [Your Name]'s Website</title>
+    <link rel="stylesheet" href="/assets/site.css">
+    <link rel="stylesheet" href="/assets/admin.css">
+    <script type="module" src="/assets/import.js"></script>
+  </head>
+  <body class="site admin-site">
+    <main class="admin-shell">
+      <div class="admin-topline"><a href="/admin/" class="admin-back">← Back to articles</a><span class="admin-mark">Site admin</span></div>
+      <section class="admin-import" aria-labelledby="import-title">
+        <h1 id="import-title">Import a document</h1>
+        <p>Extract text from a PDF or Word document, then review it in a new article draft.</p>
+        <form id="import-form">
+          <fieldset class="import-format">
+            <legend>Document type</legend>
+            <label><input type="radio" name="format" value="pdf" checked> PDF</label>
+            <label><input type="radio" name="format" value="docx"> Word (.docx)</label>
+          </fieldset>
+          <label class="admin-field"><span>Choose a file</span><input id="document-file" type="file" accept=".pdf,application/pdf" required><small>Maximum 10 MB. Text is extracted on your device.</small></label>
+          <button id="convert" class="admin-button" type="submit">Extract text</button>
+          <p id="import-message" class="admin-message" role="status" aria-live="polite"></p>
+        </form>
+        <section id="import-result" hidden aria-labelledby="review-title">
+          <h2 id="review-title">Review extracted text</h2>
+          <label class="admin-field"><span>Title</span><input id="import-title-value" maxlength="160" required></label>
+          <label class="admin-field"><span>Article text</span><textarea id="import-body" rows="18"></textarea><small id="import-size"></small></label>
+          <button id="use-draft" class="admin-button" type="button">Continue to article editor</button>
+        </section>
+      </section>
+    </main>
+  </body>
+</html>
