@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex, nofollow">
+    <title>Admin | [Your Name]'s Website</title>
+    <link rel="stylesheet" href="/assets/site.css">
+    <link rel="stylesheet" href="/assets/admin.css">
+    <script src="/assets/admin.js" defer></script>
+  </head>
+  <body class="site admin-site">
+    <main class="admin-shell">
+      <div class="admin-topline">
+        <a href="/" class="admin-back">← View website</a>
+        <span class="admin-mark">Site admin</span>
+      </div>
+
+      <section id="login-panel" class="admin-login" aria-labelledby="login-title">
+        <p class="admin-kicker">Welcome back</p>
+        <h1 id="login-title">Sign in</h1>
+        <p class="admin-intro">Use the administrator credential created with the Cloudflare setup command.</p>
+        <form id="login-form">
+          <label class="admin-field"><span>Email</span><input name="email" type="email" autocomplete="username" required></label>
+          <label class="admin-field"><span>Password</span><input name="password" type="password" autocomplete="current-password" required></label>
+          <button class="admin-button" type="submit">Sign in</button>
+          <p id="login-message" class="admin-message" role="status"></p>
+        </form>
+      </section>
+
+      <section id="workspace" class="admin-workspace" hidden>
+        <div class="admin-heading-row">
+          <div><p class="admin-kicker">Writing</p><h1>Articles</h1></div>
+          <div class="admin-actions"><button id="new-post" class="admin-button" type="button">New article</button><a class="admin-button admin-button--quiet" href="/admin/import/">Import document</a><button id="logout" class="admin-button admin-button--quiet" type="button">Sign out</button></div>
+        </div>
+        <p id="admin-message" class="admin-message" role="status"></p>
+
+        <div class="admin-columns">
+          <section class="admin-list-panel" aria-labelledby="list-title">
+            <div class="admin-panel-heading"><h2 id="list-title">Your articles</h2><span id="post-count"></span></div>
+            <div id="post-list" class="admin-post-list"></div>
+            <p id="list-empty" class="admin-empty" hidden>No articles yet. Create your first one.</p>
+          </section>
+
+          <section class="admin-editor-panel" aria-labelledby="editor-title">
+            <h2 id="editor-title">New article</h2>
+            <form id="post-form">
+              <input name="id" type="hidden">
+              <label class="admin-field"><span>Title</span><input name="title" maxlength="160" required></label>
+              <label class="admin-field"><span>Subtitle</span><input name="subtitle" maxlength="240" placeholder="A short line shown on article cards"></label>
+              <label class="admin-field"><span>URL slug</span><input name="slug" maxlength="80" placeholder="created-from-title"></label>
+              <label class="admin-field"><span>Article text</span><textarea name="body" rows="14" maxlength="24576" placeholder="Write your article in plain text. Separate paragraphs with a blank line."></textarea><small>Plain text, up to 24 KB. It is saved directly without conversion.</small></label>
+              <div class="admin-form-grid">
+                <label class="admin-field"><span>Visibility</span><select name="status"><option value="draft">Draft</option><option value="published">Published</option></select></label>
+                <label class="admin-check"><input name="pinned" type="checkbox"><span>Pin on homepage</span></label>
+              </div>
+              <label class="admin-field"><span>Thumbnail image</span><input name="image" type="file" accept="image/jpeg,image/png,image/webp,image/gif"><small>JPEG, PNG, WebP, or GIF, up to 8 MB. Uploads go directly to your Cloudflare R2 bucket.</small></label>
+              <label class="admin-field"><span>Uploaded image path</span><input name="featured_image" inputmode="url" placeholder="/media/…" readonly></label>
+              <div id="image-preview" class="admin-image-preview" hidden></div>
+              <div class="admin-form-actions"><button class="admin-button" type="submit">Save article</button><button id="delete-post" class="admin-button admin-button--danger" type="button" hidden>Delete</button></div>
+            </form>
+          </section>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>
