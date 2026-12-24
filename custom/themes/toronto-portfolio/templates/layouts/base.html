@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     {{$siteTitle := index .ThemeSettings "site_title"}}
-    {{if not $siteTitle}}{{$siteTitle = "[Your Name]'s Website"}}{{end}}
+    {{if not $siteTitle}}{{$siteTitle = "Celesta's Website"}}{{end}}
     {{$pageTitle := $siteTitle}}
     {{if and (ne .BodyClass "home") .Title}}{{$pageTitle = .Title}}{{end}}
     <title>{{$pageTitle}}</title>

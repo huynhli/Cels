@@ -7,8 +7,8 @@ SQLite content and sessions, and R2 stores uploaded images. See the
 
 ## Personalize the homepage
 
-Edit [`public/index.html`](../public/index.html) to replace `[Your Name]` and
-`[your role]`, set the LinkedIn and Instagram profile links, and update the
+Edit [`public/index.html`](../public/index.html) to replace `Celesta` and
+`journalist`, set the LinkedIn and Instagram profile links, and update the
 page title, description, canonical URL, and Open Graph text. The U of T link is
 already set to the university website. The palette is defined in
 [`public/assets/site.css`](../public/assets/site.css): `#f0e2a3`, `#454e9e`,

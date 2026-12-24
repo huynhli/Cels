@@ -40,8 +40,8 @@ async function loadArticle() {
     const response = await fetch(`/api/posts/${encodeURIComponent(slug)}`, { headers: { Accept: "application/json" } });
     if (!response.ok) throw new Error("Article not found");
     const post = await response.json();
-    const title = `${post.title} | [Your Name]'s Website`;
-    const description = post.subtitle || `An article by [Your Name].`;
+    const title = `${post.title} | Celesta's Website`;
+    const description = post.subtitle || `An article by Celesta.`;
     document.title = title;
     const canonical = document.head.querySelector('link[rel="canonical"]');
     if (canonical) canonical.href = new URL(`/post/?slug=${encodeURIComponent(post.slug)}`, location.origin).href;

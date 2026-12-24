@@ -21,7 +21,7 @@
             "key": "site_title",
             "label": "SEO site title",
             "type": "text",
-            "default": "[Your Name]'s Website"
+            "default": "Celesta's Website"
         },
         {
             "key": "favicon",
@@ -33,7 +33,7 @@
             "key": "intro_line",
             "label": "Hero introduction",
             "type": "text",
-            "default": "Hi! I'm [Your Name], a [your role] from Toronto."
+            "default": "Hi! I'm Celesta, a journalist from Toronto."
         },
         {
             "key": "accent_color",
