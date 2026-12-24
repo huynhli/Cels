@@ -21,7 +21,7 @@
             "key": "site_title",
             "label": "SEO site title",
             "type": "text",
-            "default": "Celesta's Website"
+            "default": "Celesta's Website" 
         },
         {
             "key": "favicon",
