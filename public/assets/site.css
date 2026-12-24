@@ -1,12 +1,10 @@
 :root {
-    color-scheme: light;
-    --paper: #f0e2a3;
-    --paper-deep: #e2d58b;
-    --ink: #454e9e;
-    --muted: rgba(69, 78, 158, 0.86);
-    --line: #c1d37f;
-    --accent: #454e9e;
-    --accent-soft: #c1d37f;
+    color-scheme: dark;
+    --forest: #2d622d;
+    --leaf: #408c40;
+    --bark: #7b5b41;
+    --signal: #de2323;
+    --text: #f4fff8;
     --display: Georgia, "Times New Roman", serif;
     --body: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 }
@@ -20,16 +18,22 @@
 html {
     scroll-behavior: smooth;
     scroll-padding-top: 2rem;
+    background: var(--forest);
 }
 
 body.site {
     min-width: 320px;
     min-height: 100vh;
     margin: 0;
-    background: var(--paper);
-    color: var(--ink);
+    background: var(--forest);
+    color: var(--text);
     font: 400 1rem/1.65 var(--body);
     -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+    background: var(--signal);
+    color: #fff;
 }
 
 img {
@@ -38,13 +42,14 @@ img {
 }
 
 a {
-    color: var(--accent);
+    color: var(--text);
+    text-decoration-color: var(--leaf);
     text-decoration-thickness: 1px;
-    text-underline-offset: 0.18em;
+    text-underline-offset: 0.2em;
 }
 
 a:hover {
-    color: var(--accent);
+    text-decoration-color: var(--signal);
     text-decoration-thickness: 2px;
 }
 
@@ -53,7 +58,7 @@ button:focus-visible,
 input:focus-visible,
 textarea:focus-visible,
 select:focus-visible {
-    outline: 3px solid var(--accent);
+    outline: 3px solid var(--signal);
     outline-offset: 3px;
 }
 
@@ -82,17 +87,17 @@ select {
 
 .hero {
     display: flex;
-    min-height: min(650px, 76vh);
+    min-height: min(720px, 78svh);
     flex-direction: column;
     align-items: flex-start;
     justify-content: center;
-    padding-top: 7rem;
-    padding-bottom: 7rem;
+    padding-block: 7rem;
+    border-bottom: 1px solid var(--leaf);
 }
 
 .eyebrow {
     margin: 0 0 1.25rem;
-    color: var(--muted);
+    color: var(--text);
     font-size: 0.74rem;
     font-weight: 700;
     letter-spacing: 0.14em;
@@ -106,14 +111,14 @@ select {
     height: 0.55rem;
     margin-right: 0.5rem;
     border-radius: 50%;
-    background: var(--accent-soft);
+    background: var(--signal);
     vertical-align: 0.03em;
 }
 
 .hero__title {
-    max-width: 15ch;
+    max-width: 13ch;
     margin: 0;
-    font: 400 clamp(3.2rem, 8.4vw, 7.6rem)/0.99 var(--display);
+    font: 400 clamp(3.4rem, 8.4vw, 7.8rem)/0.98 var(--display);
     letter-spacing: -0.065em;
     text-wrap: balance;
     overflow-wrap: anywhere;
@@ -122,35 +127,47 @@ select {
 .social-links {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.55rem 1.6rem;
-    margin-top: 2.3rem;
+    gap: 0.6rem;
+    margin-top: 2.5rem;
 }
 
 .social-links a {
-    color: var(--ink);
-    font-size: 0.9rem;
+    display: inline-flex;
+    min-height: 2.75rem;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.5rem 0.85rem;
+    border: 1px solid var(--leaf);
+    color: var(--text);
+    font-size: 0.87rem;
     font-weight: 650;
     text-decoration: none;
+    transition: background-color 150ms ease, border-color 150ms ease;
 }
 
 .social-links a span {
-    display: inline-block;
-    margin-left: 0.15rem;
-    color: var(--accent);
+    color: var(--text);
     transition: transform 160ms ease;
 }
 
+.social-links a:hover {
+    border-color: var(--signal);
+    background: var(--signal);
+    color: #fff;
+}
+
 .social-links a:hover span {
+    color: #fff;
     transform: translate(2px, -2px);
 }
 
 .content-section {
     padding-top: 2rem;
-    padding-bottom: 6rem;
+    padding-bottom: 5.5rem;
 }
 
 .content-section + .content-section {
-    border-top: 1px solid var(--line);
+    border-top: 1px solid var(--leaf);
 }
 
 .section-heading {
@@ -159,7 +176,9 @@ select {
     align-items: end;
     justify-content: space-between;
     gap: 1rem;
-    margin-bottom: 2rem;
+    margin-bottom: 1.75rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid var(--leaf);
 }
 
 .section-heading .eyebrow {
@@ -177,7 +196,7 @@ select {
 
 .archive-count {
     margin: 0 0 0.25rem;
-    color: var(--muted);
+    color: var(--text);
     font-size: 0.85rem;
 }
 
@@ -185,19 +204,21 @@ select {
 .st-posts {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 2.7rem 1.5rem;
+    gap: 1.5rem;
 }
 
 .post-card {
     min-width: 0;
+    overflow: hidden;
+    background: var(--bark);
 }
 
 .post-card__media {
     display: block;
     overflow: hidden;
     aspect-ratio: 1.48;
-    background: var(--paper-deep);
-    color: var(--muted);
+    background: var(--leaf);
+    color: var(--text);
 }
 
 .post-card__media img {
@@ -214,28 +235,30 @@ select {
 .post-card__media--empty {
     display: grid;
     place-items: center;
-    background-color: var(--accent-soft);
-    background-image: linear-gradient(135deg, transparent 48%, rgba(69, 78, 158, 0.08) 49%, rgba(69, 78, 158, 0.08) 51%, transparent 52%), linear-gradient(45deg, transparent 48%, rgba(69, 78, 158, 0.06) 49%, rgba(69, 78, 158, 0.06) 51%, transparent 52%);
-    background-size: 3rem 3rem;
+    background: var(--leaf);
 }
 
 .post-card__media--empty span {
-    padding: 0.4rem 0.65rem;
-    background: rgba(240, 226, 163, 0.9);
-    color: var(--muted);
-    font: italic 1rem var(--display);
+    padding: 0.45rem 0.7rem;
+    background: var(--forest);
+    color: var(--text);
+    font: 400 1rem var(--display);
 }
 
 .post-card__body {
-    padding-top: 1rem;
+    padding: 1rem 1rem 1.15rem;
 }
 
 .post-card__date {
-    margin: 0 0 0.4rem;
-    color: var(--muted);
-    font-size: 0.7rem;
-    font-weight: 700;
-    letter-spacing: 0.1em;
+    display: table;
+    margin: 0 0 0.75rem;
+    padding: 0.18rem 0.5rem;
+    background: var(--signal);
+    color: #fff;
+    font-size: 0.68rem;
+    font-weight: 750;
+    letter-spacing: 0.08em;
+    line-height: 1.5;
     text-transform: uppercase;
 }
 
@@ -247,19 +270,23 @@ select {
 }
 
 .post-card__title a {
-    color: var(--ink);
+    color: var(--text);
     text-decoration: none;
 }
 
 .post-card__title a:hover {
-    color: var(--accent);
+    color: #fff;
+    text-decoration: underline;
+    text-decoration-color: var(--signal);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.2em;
 }
 
 .post-card__excerpt {
     display: -webkit-box;
     overflow: hidden;
     margin: 0.65rem 0 0;
-    color: var(--muted);
+    color: var(--text);
     font-size: 0.9rem;
     line-height: 1.55;
     -webkit-box-orient: vertical;
@@ -269,15 +296,16 @@ select {
 .empty-note {
     max-width: 56ch;
     margin: 0;
-    padding: 1rem 0;
-    color: var(--muted);
+    padding: 1rem;
+    border-left: 3px solid var(--leaf);
+    background: var(--bark);
+    color: var(--text);
 }
 
 .empty-note code {
     padding: 0.1rem 0.35rem;
-    border-radius: 0.2rem;
-    background: var(--accent-soft);
-    color: var(--ink);
+    background: var(--forest);
+    color: var(--text);
 }
 
 .pagination {
@@ -285,26 +313,26 @@ select {
     align-items: center;
     justify-content: space-between;
     gap: 1rem;
-    margin-top: 3.25rem;
-    padding-top: 1.5rem;
-    border-top: 1px solid var(--line);
+    margin-top: 3rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--leaf);
 }
 
 .pagination__step {
-    color: var(--ink);
+    color: var(--text);
     font-size: 0.85rem;
     font-weight: 650;
     text-decoration: none;
 }
 
 .pagination__step--disabled {
-    color: rgba(69, 78, 158, 0.55);
+    opacity: 0.55;
 }
 
 .pagination__pages {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.25rem;
+    gap: 0.3rem;
     margin: 0;
     padding: 0;
     list-style: none;
@@ -314,25 +342,27 @@ select {
 .pagination__pages [aria-current="page"],
 .pagination__pages li > span {
     display: grid;
-    min-width: 2.25rem;
-    min-height: 2.25rem;
+    min-width: 2.5rem;
+    min-height: 2.5rem;
     place-items: center;
-    border-radius: 50%;
-    color: var(--ink);
+    border: 1px solid var(--leaf);
+    color: var(--text);
     font-size: 0.84rem;
     text-decoration: none;
 }
 
+.pagination__pages a:hover,
 .pagination__pages [aria-current="page"] {
-    background: var(--accent);
+    border-color: var(--signal);
+    background: var(--signal);
     color: #fff;
 }
 
 .home-footer,
 .site-footer {
     padding: 1.5rem 0;
-    border-top: 1px solid var(--line);
-    color: var(--muted);
+    border-top: 1px solid var(--leaf);
+    color: var(--text);
     font-size: 0.78rem;
 }
 
@@ -351,7 +381,7 @@ select {
 }
 
 .site-header {
-    border-bottom: 1px solid var(--line);
+    border-bottom: 1px solid var(--leaf);
 }
 
 .site-header__inner {
@@ -363,7 +393,7 @@ select {
 }
 
 .site-header__brand {
-    color: var(--ink);
+    color: var(--text);
     font: 400 1.3rem var(--display);
     text-decoration: none;
 }
@@ -377,7 +407,7 @@ select {
 
 .site-nav a,
 .site-footer__links a {
-    color: var(--muted);
+    color: var(--text);
     font-size: 0.83rem;
     text-decoration: none;
 }
@@ -385,13 +415,15 @@ select {
 .site-nav a:hover,
 .site-nav [aria-current="page"],
 .site-footer__links a:hover {
-    color: var(--accent);
+    text-decoration: underline;
+    text-decoration-color: var(--signal);
+    text-decoration-thickness: 2px;
 }
 
 .frontend-breadcrumbs {
     width: min(100% - 3rem, 1160px);
     margin: 1.25rem auto 0;
-    color: var(--muted);
+    color: var(--text);
     font-size: 0.78rem;
 }
 
@@ -405,7 +437,7 @@ select {
 }
 
 .frontend-breadcrumbs a {
-    color: var(--muted);
+    color: var(--text);
 }
 
 .st-archive__header,
@@ -416,7 +448,7 @@ select {
 .st-archive__label {
     display: block;
     margin-bottom: 0.45rem;
-    color: var(--accent);
+    color: var(--text);
     font-size: 0.72rem;
     font-weight: 700;
     letter-spacing: 0.12em;
@@ -428,7 +460,7 @@ select {
 .st-search__intro,
 .st-empty,
 .st-error__message {
-    color: var(--muted);
+    color: var(--text);
 }
 
 .st-archive__desc {
@@ -436,7 +468,7 @@ select {
 }
 
 .st-archive__count {
-    color: var(--muted);
+    color: var(--text);
     font-size: 0.8rem;
 }
 
@@ -454,10 +486,9 @@ select {
     width: 100%;
     min-width: 0;
     padding: 0.75rem 0.85rem;
-    border: 1px solid var(--line);
-    border-radius: 0.2rem;
-    background: var(--paper);
-    color: var(--ink);
+    border: 1px solid var(--leaf);
+    background: var(--forest);
+    color: var(--text);
 }
 
 .st-btn {
@@ -466,9 +497,8 @@ select {
     align-items: center;
     justify-content: center;
     padding: 0.55rem 1rem;
-    border: 1px solid var(--accent);
-    border-radius: 0.2rem;
-    background: var(--accent);
+    border: 1px solid var(--signal);
+    background: var(--signal);
     color: #fff;
     font-size: 0.84rem;
     font-weight: 650;
@@ -477,7 +507,8 @@ select {
 }
 
 .st-btn:hover {
-    background: var(--accent);
+    border-color: #fff;
+    background: var(--signal);
     color: #fff;
     text-decoration: underline;
 }
@@ -488,10 +519,12 @@ select {
 }
 
 .st-error__code {
-    display: block;
+    display: inline-block;
     margin-bottom: 0.5rem;
-    color: var(--accent);
-    font: 400 4rem/1 var(--display);
+    padding: 0.15rem 0.65rem;
+    background: var(--signal);
+    color: #fff;
+    font: 400 2rem/1.3 var(--display);
 }
 
 .st-error__actions {
@@ -521,7 +554,7 @@ select {
 }
 
 .st-article__excerpt {
-    color: var(--muted);
+    color: var(--text);
     font-size: 1.2rem;
 }
 
@@ -534,7 +567,7 @@ select {
 
 .st-article__content,
 .st-article .prose {
-    color: var(--ink);
+    color: var(--text);
     font-size: 1.05rem;
     line-height: 1.8;
 }
@@ -557,24 +590,32 @@ select {
 .st-article__content h3,
 .st-article .prose h2,
 .st-article .prose h3 {
-    color: var(--ink);
+    color: var(--text);
     font-family: var(--display);
     line-height: 1.2;
+}
+
+.st-article__content a,
+.st-article .prose a {
+    text-decoration-color: var(--leaf);
 }
 
 .st-article__content blockquote,
 .st-article .prose blockquote {
     margin-inline: 0;
-    padding-left: 1.25rem;
-    border-left: 3px solid var(--accent);
-    color: var(--muted);
+    padding: 0.75rem 1rem;
+    border-left: 3px solid var(--leaf);
+    background: var(--bark);
+    color: var(--text);
 }
 
 .st-article__content pre,
 .st-article .prose pre {
     overflow-x: auto;
     padding: 1rem;
-    background: var(--paper-deep);
+    border-left: 3px solid var(--leaf);
+    background: var(--bark);
+    color: var(--text);
     font-size: 0.85rem;
 }
 
@@ -583,7 +624,7 @@ select {
 .st-author-box,
 .st-related {
     margin-top: 2.5rem;
-    color: var(--muted);
+    color: var(--text);
 }
 
 .st-related h3 {
@@ -620,11 +661,14 @@ select {
 
 .st-form__error,
 .st-alert--error {
-    color: #a3362c;
+    width: fit-content;
+    padding: 0.45rem 0.65rem;
+    background: var(--signal);
+    color: #fff;
 }
 
 .st-form__help {
-    color: var(--muted);
+    color: var(--text);
     font-size: 0.8rem;
 }
 
@@ -642,7 +686,7 @@ select {
 }
 
 .st-lang {
-    color: var(--muted);
+    color: var(--text);
     font-size: 0.78rem;
 }
 
@@ -656,7 +700,7 @@ select {
 }
 
 .st-lang__dropdown a {
-    color: var(--muted);
+    color: var(--text);
 }
 
 @media (max-width: 900px) {
@@ -666,7 +710,7 @@ select {
     }
 
     .hero {
-        min-height: min(590px, 70vh);
+        min-height: min(620px, 72svh);
     }
 }
 
@@ -687,13 +731,23 @@ select {
     }
 
     .hero {
-        min-height: 70vh;
-        padding-top: 5rem;
-        padding-bottom: 5rem;
+        min-height: 68svh;
+        padding-block: 5rem;
     }
 
     .hero__title {
-        font-size: clamp(3rem, 8.4vw, 5rem);
+        max-width: 12ch;
+        font-size: clamp(3rem, 12vw, 5rem);
+    }
+
+    .social-links {
+        gap: 0.5rem;
+        margin-top: 2rem;
+    }
+
+    .social-links a {
+        min-height: 2.6rem;
+        padding-inline: 0.7rem;
     }
 
     .content-section {
@@ -702,13 +756,13 @@ select {
 
     .section-heading {
         min-height: auto;
-        margin-bottom: 1.5rem;
+        margin-bottom: 1.25rem;
     }
 
     .post-grid,
     .st-posts {
         grid-template-columns: 1fr;
-        gap: 2rem;
+        gap: 1.25rem;
     }
 
     .post-card__media {
@@ -721,8 +775,7 @@ select {
         flex-direction: column;
         justify-content: center;
         gap: 0.25rem;
-        padding-top: 0.75rem;
-        padding-bottom: 0.75rem;
+        padding-block: 0.75rem;
     }
 
     .site-nav {
@@ -737,6 +790,11 @@ select {
         order: -1;
         width: 100%;
         justify-content: center;
+    }
+
+    .st-search__form,
+    .st-error__search {
+        flex-direction: column;
     }
 }
 
