@@ -146,7 +146,7 @@
 
 @media (max-width: 480px) {
   .admin-heading-row { align-items: flex-start; flex-direction: column; }
-  .admin-actions { width: 100%; justify-content: flex-start; }
+  .admin-actions { width: 100%; flex-wrap: wrap; justify-content: flex-start; gap: .65rem; }
   .admin-form-grid { grid-template-columns: 1fr; gap: .1rem; }
   .admin-check { padding-bottom: .2rem; }
   .admin-list-panel, .admin-editor-panel { padding: .9rem; }

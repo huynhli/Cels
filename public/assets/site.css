@@ -116,6 +116,7 @@ select {
     font: 400 clamp(3.2rem, 8.4vw, 7.6rem)/0.99 var(--display);
     letter-spacing: -0.065em;
     text-wrap: balance;
+    overflow-wrap: anywhere;
 }
 
 .social-links {
@@ -242,6 +243,7 @@ select {
     margin: 0;
     font: 400 clamp(1.25rem, 2vw, 1.6rem)/1.22 var(--display);
     letter-spacing: -0.025em;
+    overflow-wrap: anywhere;
 }
 
 .post-card__title a {
@@ -515,6 +517,7 @@ select {
     margin: 0;
     font: 400 clamp(2.5rem, 6vw, 4.8rem)/1.05 var(--display);
     letter-spacing: -0.05em;
+    overflow-wrap: anywhere;
 }
 
 .st-article__excerpt {
@@ -690,7 +693,7 @@ select {
     }
 
     .hero__title {
-        font-size: clamp(3rem, 14vw, 5rem);
+        font-size: clamp(3rem, 8.4vw, 5rem);
     }
 
     .content-section {
