@@ -9,7 +9,7 @@ cpu_ms = 10
 [[d1_databases]]
 binding = "DB"
 database_name = "toronto-portfolio"
-database_id = "REPLACE_WITH_D1_DATABASE_ID"
+database_id = "3f0b6fd9-1c6f-4da7-9c14-ff1fc9d753b5"
 migrations_dir = "migrations"
 
 [[r2_buckets]]
