@@ -9,7 +9,7 @@ is no Render service, local disk dependency, or external database provider.
 - **Pages** serves the static homepage, article view, and `/admin/` interface.
   Pages Functions forward `/api/*` and `/media/*` through the `CMS_API` service
   binding.
-- **Workers** runs the CMS API with a hard 10 ms CPU limit per invocation.
+- **Workers** runs the CMS API under the Free plan's 10 ms CPU limit per request.
 - **D1** stores administrator credentials, sessions, and article content.
 - **R2** stores uploaded thumbnails. The API streams each upload to R2 without
   buffering, decoding, resizing, or scanning the file.
@@ -19,7 +19,7 @@ provided; document import extracts PDF and DOCX text in the administrator's
 browser, without sending the original file to the Worker. Image uploads accept
 JPEG, PNG, WebP, and GIF up to 8 MB.
 Requests wait on D1 and R2 I/O, which Cloudflare excludes from CPU time. The
-10 ms limit is configured for both the Pages Functions and the API Worker.
+Free plan's 10 ms limit applies to both Pages Functions and the API Worker.
 If any route exceeds its budget, Cloudflare terminates that request, so the
 limit is a runtime cap rather than a latency guarantee.
 
@@ -104,15 +104,15 @@ npx wrangler pages dev public --config wrangler.toml --service CMS_API=toronto-p
 
 After the local migration finishes, create a local administrator with
 `.\cloudflare\scripts\create-admin.ps1 -Email "you@example.com" -Local`.
-Local D1 and R2 state are separate from production. The configured CPU limit
-is enforced on Cloudflare's network, not by local Wrangler development.
+Local D1 and R2 state are separate from production. Cloudflare's CPU limit
+is enforced on its network, not by local Wrangler development.
 
 ## Project files
 
-- [`wrangler.toml`](../wrangler.toml): Pages output, 10 ms CPU limit, and API
+- [`wrangler.toml`](../wrangler.toml): Pages output and API
   service binding.
 - [`cloudflare/worker/wrangler.toml`](../cloudflare/worker/wrangler.toml): API
-  Worker, 10 ms CPU limit, D1, and R2 bindings.
+  Worker, D1, and R2 bindings.
 - [`cloudflare/worker/migrations/0001_initial.sql`](../cloudflare/worker/migrations/0001_initial.sql):
   D1 schema.
 - [`functions/`](../functions): Pages-to-Worker service binding routes.
