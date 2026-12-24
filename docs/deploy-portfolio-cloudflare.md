@@ -31,13 +31,13 @@ will host the site:
 ```powershell
 npx wrangler login
 npx wrangler d1 create toronto-portfolio
-npx wrangler r2 bucket create toronto-portfolio-media
+npx wrangler r2 bucket create imagestore
 ```
 
 Copy the D1 `database_id` Wrangler returns into
 [`cloudflare/worker/wrangler.toml`](../cloudflare/worker/wrangler.toml),
 replacing `REPLACE_WITH_D1_DATABASE_ID`. Keep the database name and R2 bucket
-name as `toronto-portfolio` and `toronto-portfolio-media`.
+name as `toronto-portfolio` and `imagestore`.
 
 Apply the schema and deploy the API Worker:
 

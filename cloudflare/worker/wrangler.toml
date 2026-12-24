@@ -14,4 +14,4 @@ migrations_dir = "migrations"
 
 [[r2_buckets]]
 binding = "MEDIA"
-bucket_name = "toronto-portfolio-media"
+bucket_name = "imagestore"
